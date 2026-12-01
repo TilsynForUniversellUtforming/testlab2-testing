@@ -12,6 +12,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestBody
 
 @Service
 class KontrollService(
@@ -103,6 +104,7 @@ class KontrollService(
 
     return KontrollTestingMetadata(innholdstypeTesting, sideutvalType)
   }
+
 
   private fun getVirksomheterForKontroll(kontrollDB: KontrollDAO.KontrollDB): List<String> {
     runCatching { getLoeysingarlistFromUtval(kontrollDB.utval).map { it.orgnummer }.distinct() }

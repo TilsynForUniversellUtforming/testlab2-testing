@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 @Component
-class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
+class TestgrunnlagDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
 
   private val logger = LoggerFactory.getLogger(TestgrunnlagDAO::class.java)
 
@@ -47,47 +47,7 @@ class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
         .toList()
   }
 
-  private fun getTestreglarForTestgrunnlag(testgrunnlagId: Int): List<Int> {
-    return jdbcTemplate
-        .queryForList(
-            """
-                  select 
-                    ttk.testregel_id
-                  from "testlab2_testing"."testgrunnlag_testregel_kontroll" ttk 
-                    where testgrunnlag_id = :testgrunnlagId
-                """
-                .trimMargin(),
-            mapOf("testgrunnlagId" to testgrunnlagId),
-            Int::class.java)
-        .filterIsInstance<Int>()
-        .toList()
-  }
 
-  private fun getTestgrunnlagKontroll(testgrunnlagId: Int): Result<TestgrunnlagKontroll> {
-    val testgrunnlag =
-        DataAccessUtils.singleResult(
-            jdbcTemplate.query(
-                """select id, kontroll_id, namn, type, dato_oppretta 
-                    |from "testlab2_testing"."testgrunnlag" where id = :testgrunnlagId"""
-                    .trimMargin(),
-                mapOf("testgrunnlagId" to testgrunnlagId),
-            ) { rs, _ ->
-              TestgrunnlagKontroll(
-                  rs.getInt("id"),
-                  rs.getInt("kontroll_id"),
-                  rs.getString("namn"),
-                  emptyList(),
-                  emptyList(),
-                  TestgrunnlagType.valueOf(rs.getString("type")),
-                  rs.getTimestamp("dato_oppretta").toInstant())
-            })
-
-    if (testgrunnlag == null) {
-      return Result.failure(
-          IllegalArgumentException("Testgrunnlag med id $testgrunnlagId finnes ikkje"))
-    }
-    return Result.success(testgrunnlag)
-  }
 
   fun getOpprinneligTestgrunnlag(kontrollId: Int): Result<Int> = runCatching {
     val result =
@@ -116,15 +76,7 @@ class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
         testgrunnlag[TestgrunnlagType.RETEST]?.toList() ?: emptyList())
   }
 
-  private fun getTestgrunnlagIds(kontrollId: Int): List<Int> {
-    return jdbcTemplate
-        .queryForList(
-            """select t.id from "testlab2_testing"."testgrunnlag" t where t.kontroll_id = :kontrollId""",
-            mapOf("kontrollId" to kontrollId),
-            Int::class.java)
-        .filterIsInstance<Int>()
-        .toList()
-  }
+
 
   @Transactional
   fun deleteTestgrunnlag(testgrunnlagId: Int) {
@@ -179,27 +131,7 @@ class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
     return resultat.isNotEmpty()
   }
 
-  private fun saveTestgrunnlagUtval(testgrunnlagId: Int, sideutvalIdList: List<Int>) {
-    val updateBatchValuesRegelsettTestregel =
-        sideutvalIdList.map { mapOf("testgrunnlagId" to testgrunnlagId, "sideutvalId" to it) }
 
-    jdbcTemplate.batchUpdate(
-        """insert into "testlab2_testing"."testgrunnlag_sideutval_kontroll" (testgrunnlag_id, sideutval_id) 
-            |values (:testgrunnlagId, :sideutvalId)"""
-            .trimMargin(),
-        updateBatchValuesRegelsettTestregel.toTypedArray())
-  }
-
-  private fun saveTestgrunnlagTestregel(testgrunnlagId: Int, testregelIdList: List<Int>) {
-    val updateBatchValuesRegelsettTestregel =
-        testregelIdList.map { mapOf("testgrunnlagId" to testgrunnlagId, "testregelId" to it) }
-
-    jdbcTemplate.batchUpdate(
-        """insert into "testlab2_testing"."testgrunnlag_testregel_kontroll" (testgrunnlag_id, testregel_id) 
-            |values (:testgrunnlagId, :testregelId)"""
-            .trimMargin(),
-        updateBatchValuesRegelsettTestregel.toTypedArray())
-  }
 
   @Transactional
   fun updateTestgrunnlag(testgrunnlag: TestgrunnlagKontroll): Result<TestgrunnlagKontroll> {
@@ -221,21 +153,7 @@ class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
     return Result.success(testgrunnlag)
   }
 
-  private fun updateTestgrunnlagLoeysingNettside(testgrunnlagId: Int, sideutvalId: List<Int>) {
-    jdbcTemplate.update(
-        """delete from "testlab2_testing"."testgrunnlag_sideutval_kontroll" where testgrunnlag_id = :testgrunnlagId""",
-        mapOf("testgrunnlagId" to testgrunnlagId))
 
-    saveTestgrunnlagUtval(testgrunnlagId, sideutvalId)
-  }
-
-  private fun updateTestgrunnlagTestregel(testgrunnlagId: Int, testreglar: List<Int>) {
-    jdbcTemplate.update(
-        """delete from "testlab2_testing"."testgrunnlag_testregel_kontroll" where testgrunnlag_id = :testgrunnlagId""",
-        mapOf("testgrunnlagId" to testgrunnlagId))
-
-    saveTestgrunnlagTestregel(testgrunnlagId, testreglar)
-  }
 
   fun getTestrunUuidForTestgrunnlag(testgrunnlagId: Int): Result<String> {
     return runCatching {
@@ -267,4 +185,94 @@ class TestgrunnlagDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
       testgrunnlagIds.map { id -> getTestgrunnlag(id).getOrThrow() }
     }
   }
+
+    private fun getTestgrunnlagIds(kontrollId: Int): List<Int> {
+        return jdbcTemplate
+            .queryForList(
+                """select t.id from "testlab2_testing"."testgrunnlag" t where t.kontroll_id = :kontrollId""",
+                mapOf("kontrollId" to kontrollId),
+                Int::class.java)
+            .filterIsInstance<Int>()
+            .toList()
+    }
+
+    private fun getTestreglarForTestgrunnlag(testgrunnlagId: Int): List<Int> {
+        return jdbcTemplate
+            .queryForList(
+                """
+                  select 
+                    ttk.testregel_id
+                  from "testlab2_testing"."testgrunnlag_testregel_kontroll" ttk 
+                    where testgrunnlag_id = :testgrunnlagId
+                """
+                    .trimMargin(),
+                mapOf("testgrunnlagId" to testgrunnlagId),
+                Int::class.java)
+            .filterIsInstance<Int>()
+            .toList()
+    }
+
+    private fun getTestgrunnlagKontroll(testgrunnlagId: Int): Result<TestgrunnlagKontroll> {
+        val testgrunnlag =
+            DataAccessUtils.singleResult(
+                jdbcTemplate.query(
+                    """select id, kontroll_id, namn, type, dato_oppretta 
+                    |from "testlab2_testing"."testgrunnlag" where id = :testgrunnlagId"""
+                        .trimMargin(),
+                    mapOf("testgrunnlagId" to testgrunnlagId),
+                ) { rs, _ ->
+                    TestgrunnlagKontroll(
+                        rs.getInt("id"),
+                        rs.getInt("kontroll_id"),
+                        rs.getString("namn"),
+                        emptyList(),
+                        emptyList(),
+                        TestgrunnlagType.valueOf(rs.getString("type")),
+                        rs.getTimestamp("dato_oppretta").toInstant())
+                })
+
+        if (testgrunnlag == null) {
+            return Result.failure(
+                IllegalArgumentException("Testgrunnlag med id $testgrunnlagId finnes ikkje"))
+        }
+        return Result.success(testgrunnlag)
+    }
+
+    private fun saveTestgrunnlagUtval(testgrunnlagId: Int, sideutvalIdList: List<Int>) {
+        val updateBatchValuesTestgrunnlag =
+            sideutvalIdList.map { mapOf("testgrunnlagId" to testgrunnlagId, "sideutvalId" to it) }
+
+        jdbcTemplate.batchUpdate(
+            """insert into "testlab2_testing"."testgrunnlag_sideutval_kontroll" (testgrunnlag_id, sideutval_id) 
+            |values (:testgrunnlagId, :sideutvalId)"""
+                .trimMargin(),
+            updateBatchValuesTestgrunnlag.toTypedArray())
+    }
+
+    private fun saveTestgrunnlagTestregel(testgrunnlagId: Int, testregelIdList: List<Int>) {
+        val updateBatchValuesRegelsettTestregel =
+            testregelIdList.map { mapOf("testgrunnlagId" to testgrunnlagId, "testregelId" to it) }
+
+        jdbcTemplate.batchUpdate(
+            """insert into "testlab2_testing"."testgrunnlag_testregel_kontroll" (testgrunnlag_id, testregel_id) 
+            |values (:testgrunnlagId, :testregelId)"""
+                .trimMargin(),
+            updateBatchValuesRegelsettTestregel.toTypedArray())
+    }
+
+    private fun updateTestgrunnlagLoeysingNettside(testgrunnlagId: Int, sideutvalId: List<Int>) {
+        jdbcTemplate.update(
+            """delete from "testlab2_testing"."testgrunnlag_sideutval_kontroll" where testgrunnlag_id = :testgrunnlagId""",
+            mapOf("testgrunnlagId" to testgrunnlagId))
+
+        saveTestgrunnlagUtval(testgrunnlagId, sideutvalId)
+    }
+
+    private fun updateTestgrunnlagTestregel(testgrunnlagId: Int, testreglar: List<Int>) {
+        jdbcTemplate.update(
+            """delete from "testlab2_testing"."testgrunnlag_testregel_kontroll" where testgrunnlag_id = :testgrunnlagId""",
+            mapOf("testgrunnlagId" to testgrunnlagId))
+
+        saveTestgrunnlagTestregel(testgrunnlagId, testreglar)
+    }
 }

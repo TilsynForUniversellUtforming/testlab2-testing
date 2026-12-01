@@ -1,8 +1,11 @@
 package no.uutilsynet.testlab2testing.inngaendekontroll.testgrunnlag
 
+import io.swagger.v3.oas.annotations.Hidden
+import no.uutilsynet.testlab2testing.kontroll.delete.KontrollCleanupService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -18,7 +21,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 @RequestMapping("/testgrunnlag/kontroll")
 class TestgrunnlagResource(
     val testgrunnlagDAO: TestgrunnlagDAO,
-    val testgrunnlagService: TestgrunnlagService
+    val testgrunnlagService: TestgrunnlagService,
+    val kontrollCleanupService: KontrollCleanupService
 ) {
 
   val logger: Logger = LoggerFactory.getLogger(TestgrunnlagResource::class.java)
@@ -106,6 +110,19 @@ class TestgrunnlagResource(
   ): ResponseEntity<Result<List<TestgrunnlagKontroll>>> {
     return ResponseEntity.ok(testgrunnlagService.getTestgrunnlagForBrukar(userId))
   }
+
+    @Hidden
+    @PreAuthorize("hasRole('brukar_editor')")
+    @DeleteMapping("/testgrunnlagId/{testgrunnlagId}")
+    fun deleteTestgrunnlagData(@PathVariable testgrunnlagId: Int): ResponseEntity<Unit> {
+        return runCatching { kontrollCleanupService.cleanupTestgrunnlagData(testgrunnlagId) }
+            .fold(
+                onSuccess = { ResponseEntity.noContent().build() },
+                onFailure = {
+                    logger.error("Feil ved sletting av testgrunnlag $testgrunnlagId", it)
+                    ResponseEntity.internalServerError().build()
+                })
+    }
 
   private fun location(id: Int) =
       ServletUriComponentsBuilder.fromCurrentServletMapping()
