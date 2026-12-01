@@ -18,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional
 class KontrollDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
     val logger = LoggerFactory.getLogger(KontrollDAO::class.java)
 
-    // ============ PUBLIC FUNCTIONS ============
-
     fun createKontroll(kontroll: KontrollResource.OpprettKontroll): Result<Int> {
 
         return runCatching {
@@ -285,8 +283,6 @@ class KontrollDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
             getKontroller(kontrollIds).getOrThrow()
         }
     }
-
-    // ============ PRIVATE FUNCTIONS ============
 
     private fun createKontrollDB(
         resultSet: ResultSet,

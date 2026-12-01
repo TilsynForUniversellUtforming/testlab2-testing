@@ -31,8 +31,6 @@ class TestgrunnlagService(
 
     return if (opprinneligTestgrunnlag.isSuccess) {
         val existing = opprinneligTestgrunnlag.getOrThrow()
-        logger.info("Opprinnelig testgrunnlag $existing")
-        logger.info("New sideutval" + testgrunnlag.sideutval)
       opprinneligTestgrunnlag
           .mapCatching { testgrunnlagDAO.getTestgrunnlag(it) }
           .mapCatching { updateExisting(it.getOrThrow(), testgrunnlag) }
