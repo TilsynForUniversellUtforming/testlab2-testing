@@ -159,6 +159,7 @@ class KontrollDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         sideutvalBase: List<SideutvalBase>,
     ): Result<Unit> = runCatching {
         val existing = getSideutvalToKeep(sideutvalBase, kontroll.id)
+
         deleteFromKontrollSideUtval(kontroll, existing)
 
         val sideutvalToInsert = sideutvalBase.filter { !existing.contains(it) }
@@ -484,6 +485,13 @@ class KontrollDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
                 """delete from "testlab2_testing"."kontroll_sideutval" 
                 |where kontroll_id = :kontrollId and id not in (:existing)""".trimMargin(),
                 mapOf("kontrollId" to kontroll.id, "existing" to existing.map { it.id })
+            )
+        }
+        else {
+            jdbcTemplate.update(
+                """delete from "testlab2_testing"."kontroll_sideutval" 
+                |where kontroll_id = :kontrollId""".trimMargin(),
+                mapOf("kontrollId" to kontroll.id)
             )
         }
     }
