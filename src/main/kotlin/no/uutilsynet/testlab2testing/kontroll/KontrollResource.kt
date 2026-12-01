@@ -114,6 +114,7 @@ class KontrollResource(
               }
               is KontrollUpdate.Sideutval -> {
                 val (kontroll, sideutvalList) = updateBody
+                  logger.info(sideutvalList.toString())
                 kontrollDAO.updateKontroll(kontroll, sideutvalList).getOrThrow()
               }
             }
