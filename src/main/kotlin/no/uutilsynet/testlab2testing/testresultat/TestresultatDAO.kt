@@ -137,7 +137,7 @@ class TestresultatDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
             onSuccess = { it },
             onFailure = {
               logger.error(it.message)
-              emptyList()
+              throw it
             })
   }
 
@@ -156,7 +156,7 @@ class TestresultatDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
             onSuccess = { it },
             onFailure = {
               logger.error(it.message)
-              emptyList()
+              throw it
             })
   }
 
@@ -194,7 +194,7 @@ class TestresultatDAO(val jdbcTemplate: NamedParameterJdbcTemplate) {
             onSuccess = { it },
             onFailure = {
               logger.error(it.message)
-              emptyList()
+              throw it
             })
   }
 

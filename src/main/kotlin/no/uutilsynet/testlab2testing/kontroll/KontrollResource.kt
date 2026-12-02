@@ -43,7 +43,7 @@ class KontrollResource(
   }
 
   @PostMapping
-  fun createKontroll(@RequestBody opprettKontroll: OpprettKontroll): ResponseEntity<Unit> {
+  fun createKontroll(@RequestBody opprettKontroll: OpprettKontroll): ResponseEntity<String> {
     return runCatching {
           val id = kontrollDAO.createKontroll(opprettKontroll).getOrThrow()
           if (opprettKontroll.kontrolltype == Kontrolltype.ForenklaKontroll) {
@@ -56,7 +56,7 @@ class KontrollResource(
             onSuccess = { location -> ResponseEntity.created(location).build() },
             onFailure = {
               logger.error("Feil ved oppretting av kontroll", it)
-              ResponseEntity.badRequest().build()
+             throw it
             })
   }
 
@@ -67,18 +67,13 @@ class KontrollResource(
         .fold(
             onSuccess = { ResponseEntity.ok(it) },
             onFailure = {
-              when (it) {
-                is IllegalArgumentException -> ResponseEntity.notFound().build()
-                else -> {
                   logger.error("Feil ved henting av kontroll", it)
-                  ResponseEntity.internalServerError().build()
-                }
-              }
+                  throw it
             })
   }
 
   @DeleteMapping("/{id}")
-  fun deleteKontroll(@PathVariable id: Int): ResponseEntity<Unit> {
+  fun deleteKontroll(@PathVariable id: Int): ResponseEntity<String> {
     return runCatching {
           kontrollDAO.deleteKontroll(id).getOrThrow()
           maalingService.deleteKontrollMaaling(id).getOrThrow()
@@ -87,7 +82,7 @@ class KontrollResource(
             onSuccess = { ResponseEntity.noContent().build() },
             onFailure = {
               logger.error("Feil ved sletting av kontroll", it)
-              ResponseEntity.internalServerError().build()
+                throw it
             })
   }
 
@@ -131,7 +126,7 @@ class KontrollResource(
       runCatching { ResponseEntity.ok(kontrollDAO.getSideutvalType()) }
           .getOrElse {
             logger.error("Feila ved henting av sideutvaltyper", it)
-            ResponseEntity.internalServerError().body(it.message)
+            throw it
           }
 
   @GetMapping("/test-status/{kontrollId}")
@@ -153,7 +148,7 @@ class KontrollResource(
             onSuccess = { ResponseEntity.noContent().build() },
             onFailure = {
               logger.error("Feil ved sletting av testresultat for kontroll $kontrollId", it)
-              ResponseEntity.internalServerError().build()
+              throw it
             })
   }
 
@@ -170,7 +165,7 @@ class KontrollResource(
         .getKontrollListByUser(userId)
         .fold(
             onSuccess = { ResponseEntity.ok().body(it) },
-            onFailure = { ResponseEntity.notFound().build() })
+            onFailure = { throw it })
   }
 
   fun createOrUpdateTestgrunnlag(kontrollId: Int): Result<Int> {

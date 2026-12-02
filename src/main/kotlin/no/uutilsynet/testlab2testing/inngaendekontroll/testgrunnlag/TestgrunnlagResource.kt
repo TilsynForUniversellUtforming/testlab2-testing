@@ -53,7 +53,7 @@ class TestgrunnlagResource(
   }
 
   @PostMapping("retest")
-  fun createRetest(@RequestBody retest: RetestRequest): ResponseEntity<Unit> =
+  fun createRetest(@RequestBody retest: RetestRequest): ResponseEntity<String> =
       testgrunnlagService
           .createRetest(retest)
           .fold(
@@ -61,8 +61,8 @@ class TestgrunnlagResource(
                 ResponseEntity.created(location(testgrunnlagId)).build()
               },
               onFailure = {
-                logger.error("Kunne ikkje lage retest av testresultat", it)
-                ResponseEntity.internalServerError().build()
+                logger.error("Kunne ikkje lage retest av testresultat" , it)
+                ResponseEntity.internalServerError().body(it.message)
               })
 
   @GetMapping("list/{kontrollId}")

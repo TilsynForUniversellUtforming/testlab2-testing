@@ -97,13 +97,7 @@ class TestResultatResource(
           .fold(
               { ResponseEntity.ok().build() },
               {
-                if (it is IllegalArgumentException) {
-                  logger.error("Testresultat har status ferdig", it)
-                  ResponseEntity.badRequest().build()
-                } else {
-                  logger.error("Feil ved sletting av testresultat eller bilde", it)
-                  ResponseEntity.internalServerError().build()
-                }
+               throw it
               })
 
   private fun location(id: Int) =

@@ -20,75 +20,80 @@ class ImageStorageService(
     @Qualifier("bildeDataLakeClient") val imageStorageClient: ImageStorageClient
 ) {
 
-  private val logger = LoggerFactory.getLogger(ImageStorageService::class.java)
+    private val logger = LoggerFactory.getLogger(ImageStorageService::class.java)
 
-  private val bildepath = "/bilder/sti"
+    private val bildepath = "/bilder/sti"
 
-  fun uploadBilder(cloudImageDetails: List<BildeRequest>): List<Result<BildeRequest>> =
-      cloudImageDetails.map { detail ->
-        logger.info("Uploading image ${detail.fileName}")
+    fun uploadBilder(cloudImageDetails: List<BildeRequest>): List<Result<BildeRequest>> =
+        cloudImageDetails.map { detail ->
+            logger.info("Uploading image ${detail.fileName}")
+            runCatching {
+                val imagesToUpload =
+                    listOf(
+                        detail.image to detail.fullFileName,
+                        detail.thumbnail to detail.fullThumbnailName
+                    )
+
+                imagesToUpload.forEach { (image, fileName) ->
+                    uploadSingleBilde(image, fileName, detail.fileExtension)
+                }
+                detail
+            }
+                .onFailure { ex ->
+                    logger.error("Kunne ikkje laste opp bilde ${detail.fileName}", ex.message)
+                    throw ex
+                }
+        }
+
+    fun getBildeStiList(bildeStiList: List<BildeSti>): Result<List<Bilde>> =
         runCatching {
-              val imagesToUpload =
-                  listOf(
-                      detail.image to detail.fullFileName,
-                      detail.thumbnail to detail.fullThumbnailName)
-
-              imagesToUpload.forEach { (image, fileName) ->
-                uploadSingleBilde(image, fileName, detail.fileExtension)
-              }
-              detail
-            }
-            .onFailure { ex ->
-              logger.error("Kunne ikkje laste opp bilde ${detail.fileName}", ex.message)
-              throw ex
-            }
-      }
-
-  fun getBildeStiList(bildeStiList: List<BildeSti>): Result<List<Bilde>> =
-      runCatching {
             imageStorageClient.getSasToken()
 
             val result =
                 bildeStiList.map { bilde ->
-                  Bilde(
-                      id = bilde.id,
-                      bildeURI = getBaseUri().queryParam("bildesti", bilde.bilde).build().toUri(),
-                      thumbnailURI =
-                          getBaseUri().queryParam("bildesti", bilde.thumbnail).build().toUri(),
-                      opprettet = bilde.opprettet)
+                    Bilde(
+                        id = bilde.id,
+                        bildeURI = getBaseUri().queryParam("bildesti", bilde.bilde).build().toUri(),
+                        thumbnailURI =
+                            getBaseUri().queryParam("bildesti", bilde.thumbnail).build().toUri(),
+                        opprettet = bilde.opprettet
+                    )
                 }
             logger.info("Hentet bilder" + result)
             result
-          }
-          .onFailure { logger.error("Kunne ikkje hente bilder", it) }
+        }
+            .onFailure {
+                logger.error("Kunne ikkje hente bilder", it)
+                throw it
+            }
 
-  private fun getBaseUri(): UriComponentsBuilder {
-    val uriParts = blobStorageProperties.eksternalhost.split(":")
-    val host = uriParts.take(uriParts.size - 1).joinToString(":")
-    val port = uriParts.last()
+    private fun getBaseUri(): UriComponentsBuilder {
+        val uriParts = blobStorageProperties.eksternalhost.split(":")
+        val host = uriParts.take(uriParts.size - 1).joinToString(":")
+        val port = uriParts.last()
 
-    if (port.matches(Regex("\\d+"))) {
-      return UriComponentsBuilder.fromUriString(host).port(port.toInt()).path(bildepath)
+        if (port.matches(Regex("\\d+"))) {
+            return UriComponentsBuilder.fromUriString(host).port(port.toInt()).path(bildepath)
+        }
+        return UriComponentsBuilder.fromUriString(blobStorageProperties.eksternalhost).path(bildepath)
     }
-    return UriComponentsBuilder.fromUriString(blobStorageProperties.eksternalhost).path(bildepath)
-  }
 
-  private fun uploadSingleBilde(image: BufferedImage, fileName: String, fileExtension: String) {
-    ByteArrayOutputStream().use { os ->
-      ImageIO.write(image, fileExtension, os)
-      imageStorageClient
-          .uploadToStorage(ByteArrayInputStream(os.toByteArray()), fileName)
-          .onFailure { throw it }
+    private fun uploadSingleBilde(image: BufferedImage, fileName: String, fileExtension: String) {
+        ByteArrayOutputStream().use { os ->
+            ImageIO.write(image, fileExtension, os)
+            imageStorageClient
+                .uploadToStorage(ByteArrayInputStream(os.toByteArray()), fileName)
+                .onFailure { throw it }
+        }
     }
-  }
 
-  fun getBildeSti(path: String): HttpURLConnection {
-    val sasToken = imageStorageClient.getSasToken()
-    val storageUri = imageStorageClient.toBlobUri(path, sasToken)
-    return storageUri.toURL().openConnection(Proxy.NO_PROXY) as HttpURLConnection
-  }
+    fun getBildeSti(path: String): HttpURLConnection {
+        val sasToken = imageStorageClient.getSasToken()
+        val storageUri = imageStorageClient.toBlobUri(path, sasToken)
+        return storageUri.toURL().openConnection(Proxy.NO_PROXY) as HttpURLConnection
+    }
 
-  fun deleteBilde(bildeSti: String) = imageStorageClient.deleteBilde(bildeSti)
+    fun deleteBilde(bildeSti: String) = imageStorageClient.deleteBilde(bildeSti)
 
-  fun restoreBilde(bildeSti: String) = imageStorageClient.restoreBilde(bildeSti)
+    fun restoreBilde(bildeSti: String) = imageStorageClient.restoreBilde(bildeSti)
 }
