@@ -21,6 +21,9 @@ data class LoeysingsRegisterProperties(val host: String)
 private const val LOEYSINGSREGISTER_NEW_NOT_FOUND =
     "loeysingsregisteret returnerte ikkje ein location da vi oppretta ei ny løysing"
 
+private const val NOT_FOUND_ERROR_MESSAGE =
+    "Feil ved søk i loeysingsregisteret for søk"
+
 @Component
 class LoeysingsRegisterClient(
     val restClient: RestClient,
@@ -81,6 +84,8 @@ class LoeysingsRegisterClient(
                 "loeysingsregisteret returnerte null for id-ane ${idList.joinToString(",")}")
       }
     }
+        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
+            throw it}
   }
 
   fun search(search: String): Result<List<Loeysing>> {
@@ -95,6 +100,8 @@ class LoeysingsRegisterClient(
       restClient.get().uri(uri).retrieve().body<Array<Loeysing.Simple>>()?.map { it.toLoeysing() }
           ?: throw NoSuchElementException("loeysingsregisteret returnerte null for søk $search")
     }
+        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $search {}" , it.message)
+        throw it}
   }
 
   @CacheEvict(key = "#id", cacheNames = ["loeysing", "loeysingar"])
@@ -135,6 +142,8 @@ class LoeysingsRegisterClient(
                 "loeysingsregisteret returnerte null for id-ane ${unique.joinToString(",")}")
       }
     }
+        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
+            throw it}
   }
 
   fun getManyExpanded(id: List<Int>): Result<List<Loeysing.Expanded>> {

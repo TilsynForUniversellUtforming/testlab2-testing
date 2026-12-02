@@ -155,6 +155,7 @@ kan importere eit utval frå ei CSV-fil eller ein python dataframe med dette API
   private fun getOrCreateLoeysing(loeysingList: List<Triple<String, URL, String>>): List<Loeysing> {
     val loeysingar: List<Loeysing> =
         loeysingList.map { (namn, url, orgnummer) ->
+            runCatching {
           val sammeOrgnummer = loeysingsRegisterClient.search(orgnummer).getOrThrow()
           val foundLoeysing = sammeOrgnummer.find { sameURL(it.url, url) }
           if (foundLoeysing == null) {
@@ -166,6 +167,14 @@ kan importere eit utval frå ei CSV-fil eller ein python dataframe med dette API
           } else {
             foundLoeysing
           }
+            }.fold(
+                onSuccess = { it },
+                onFailure = {
+                  logger.error(
+                      "Feil ved oppretting av løysing med namn $namn, url $url og orgnummer $orgnummer",
+                      it)
+                  throw it
+                })
         }
     return loeysingar
   }
