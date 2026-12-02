@@ -159,21 +159,19 @@ class EksternResultatService(
 
   fun getRapportPrTema(rapportId: String, loeysingId: Int): Result<List<ResultatTemaEkstern>> {
     return runCatching {
-      getKontrollIdLoeysingIdsForRapportId(rapportId)
-          .filter { it.loeysingId == loeysingId }
-          .map { getResultatTemaList(it) }
-          .flatten()
-          .map { it.toResultatTemaEkstern() }
+        getKontrollIdLoeysingIdsForRapportId(rapportId)
+            .filter { it.loeysingId == loeysingId }
+            .flatMap { getResultatTemaList(it) }
+            .map { it.toResultatTemaEkstern() }
     }
   }
 
   fun getRapportPrKrav(rapportId: String, loeysingId: Int): Result<List<ResultatKravEkstern>> {
     return runCatching {
-      getKontrollIdLoeysingIdsForRapportId(rapportId)
-          .filter { it.loeysingId == loeysingId }
-          .map { getResultatKravList(it) }
-          .flatten()
-          .map { it.toResultatKravEkstern() }
+        getKontrollIdLoeysingIdsForRapportId(rapportId)
+            .filter { it.loeysingId == loeysingId }
+            .flatMap { getResultatKravList(it) }
+            .map { it.toResultatKravEkstern() }
     }
   }
 

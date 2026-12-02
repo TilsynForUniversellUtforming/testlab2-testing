@@ -76,7 +76,7 @@ class BildeDataLakeClient(private val blobStorageProperties: BlobStorageProperti
             dataLakeFileSystemClient.undeletePath(
                 dataLakeFileClient.filePath, getDeletionId(imagePath).getOrThrow())
           }
-          .onFailure { throw RuntimeException("Kunne ikkje hente restore fil $imagePath") }
+          .onFailure { throw NoSuchElementException("Kunne ikkje hente restore fil $imagePath") }
     }
   }
 
@@ -85,10 +85,10 @@ class BildeDataLakeClient(private val blobStorageProperties: BlobStorageProperti
       val dataLakeFileClient = dataLakeFileSystemClient.getFileClient(imagePath)
       for (item in dataLakeFileSystemClient.listDeletedPaths()) {
         if (item.path == dataLakeFileClient.filePath) {
-          item.deletionId
+          return@runCatching item.deletionId
         }
       }
-      throw RuntimeException("Kunne ikkje hente slettings-id for filen")
+      throw NoSuchElementException("Kunne ikkje hente slettings-id for filen")
     }
   }
 }
