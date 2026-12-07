@@ -65,7 +65,15 @@ class StyringsdataResourceTest(
             paaleggKlage = null,
             bot = null,
             botKlage = null,
-            sistLagra = Instant.now())
+            sistLagra = Instant.now(),
+            varselSendtDato = TODO(),
+            status = TODO(),
+            foerebelsRapportSendtDato = TODO(),
+            svarFoerebelsRapportDato = TODO(),
+            endeligRapportDato = TODO(),
+            kontrollAvsluttaDato = TODO(),
+            rapportPublisertDato = TODO()
+        )
 
     locationLoeysing =
         client
@@ -297,7 +305,15 @@ class StyringsdataResourceTest(
             paaleggKlage = null,
             bot = null,
             botKlage = null,
-            sistLagra = Instant.now())
+            sistLagra = Instant.now(),
+            varselSendtDato = TODO(),
+            status = TODO(),
+            foerebelsRapportSendtDato = TODO(),
+            svarFoerebelsRapportDato = TODO(),
+            endeligRapportDato = TODO(),
+            kontrollAvsluttaDato = TODO(),
+            rapportPublisertDato = TODO()
+        )
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

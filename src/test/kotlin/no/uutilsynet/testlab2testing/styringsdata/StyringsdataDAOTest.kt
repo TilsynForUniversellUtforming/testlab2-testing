@@ -133,7 +133,15 @@ class StyringsdataDAOTest(
               paaleggKlage = null,
               bot = null,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = TODO(),
+              status = TODO(),
+              foerebelsRapportSendtDato = TODO(),
+              svarFoerebelsRapportDato = TODO(),
+              endeligRapportDato = TODO(),
+              kontrollAvsluttaDato = TODO(),
+              rapportPublisertDato = TODO()
+          )
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -175,7 +183,15 @@ class StyringsdataDAOTest(
               paaleggKlage = paaleggKlage,
               bot = null,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = TODO(),
+              status = TODO(),
+              foerebelsRapportSendtDato = TODO(),
+              svarFoerebelsRapportDato = TODO(),
+              endeligRapportDato = TODO(),
+              kontrollAvsluttaDato = TODO(),
+              rapportPublisertDato = TODO()
+          )
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -220,7 +236,15 @@ class StyringsdataDAOTest(
               paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
               bot = bot,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = TODO(),
+              status = TODO(),
+              foerebelsRapportSendtDato = TODO(),
+              svarFoerebelsRapportDato = TODO(),
+              endeligRapportDato = TODO(),
+              kontrollAvsluttaDato = TODO(),
+              rapportPublisertDato = TODO()
+          )
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -262,7 +286,15 @@ class StyringsdataDAOTest(
               paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
               bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
               botKlage = botKlage,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = TODO(),
+              status = TODO(),
+              foerebelsRapportSendtDato = TODO(),
+              svarFoerebelsRapportDato = TODO(),
+              endeligRapportDato = TODO(),
+              kontrollAvsluttaDato = TODO(),
+              rapportPublisertDato = TODO()
+          )
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -310,7 +342,15 @@ class StyringsdataDAOTest(
             paaleggKlage = null,
             bot = null,
             botKlage = null,
-            sistLagra = Instant.now())
+            sistLagra = Instant.now(),
+            varselSendtDato = TODO(),
+            status = TODO(),
+            foerebelsRapportSendtDato = TODO(),
+            svarFoerebelsRapportDato = TODO(),
+            endeligRapportDato = TODO(),
+            kontrollAvsluttaDato = TODO(),
+            rapportPublisertDato = TODO()
+        )
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

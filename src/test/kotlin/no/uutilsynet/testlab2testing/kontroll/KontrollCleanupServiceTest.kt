@@ -310,7 +310,15 @@ class KontrollCleanupServiceTest(
                 paalegg = null,
                 paaleggKlage = null,
                 bot = null,
-                botKlage = null))
+                botKlage = null,
+                varselSendtDato = TODO(),
+                status = TODO(),
+                foerebelsRapportSendtDato = TODO(),
+                svarFoerebelsRapportDato = TODO(),
+                endeligRapportDato = TODO(),
+                kontrollAvsluttaDato = TODO(),
+                rapportPublisertDato = TODO()
+            ))
         .getOrThrow()
   }
 

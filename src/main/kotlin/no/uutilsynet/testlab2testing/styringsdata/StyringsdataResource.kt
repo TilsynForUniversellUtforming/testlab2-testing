@@ -37,8 +37,8 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
         ->
         Styringsdata.Loeysing(
             id = styringsdata.id,
-            loeysingId = styringsdata.kontrollId,
-            kontrollId = styringsdata.loeysingId,
+            loeysingId = styringsdata.loeysingId,
+            kontrollId = styringsdata.kontrollId,
             ansvarleg = styringsdata.ansvarleg,
             oppretta = styringsdata.oppretta,
             frist = styringsdata.frist,
@@ -51,7 +51,15 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
             paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
             bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
             botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
-            sistLagra = styringsdata.sistLagra)
+            sistLagra = styringsdata.sistLagra,
+            varselSendtDato = TODO(),
+            status = TODO(),
+            foerebelsRapportSendtDato = TODO(),
+            svarFoerebelsRapportDato = TODO(),
+            endeligRapportDato = TODO(),
+            kontrollAvsluttaDato = TODO(),
+            rapportPublisertDato = TODO()
+        )
       }
     } else {
       styringsdataDAO.getStyringsdataKontroll(stryingsdataId).firstOrNull()

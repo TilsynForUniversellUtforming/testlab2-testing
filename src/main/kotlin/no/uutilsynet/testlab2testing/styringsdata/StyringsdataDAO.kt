@@ -28,10 +28,22 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
     StyringsdataListElement(
         id = rs.getInt("id"),
         kontrollId = rs.getInt("kontroll_id"),
-        loeysingId = rs.getInt("loeysing_id"),
         ansvarleg = rs.getString("ansvarleg"),
         oppretta = rs.getTimestamp("oppretta").toLocalDate(),
         frist = rs.getTimestamp("frist").toLocalDate(),
+        varselSendtDato = rs.getTimestamp("varsel_sendt_dato").toLocalDateOrNull(),
+        status =
+            rs.getString("status")
+                .takeUnless { rs.wasNull() }
+                ?.let { StyringsdataKontrollStatus.valueOf(it) },
+        foerebelsRapportSendtDato =
+            rs.getTimestamp("foerebels_rapport_sendt_dato").toLocalDateOrNull(),
+        svarFoerebelsRapportDato =
+            rs.getTimestamp("svar_foerebels_rapport_dato").toLocalDateOrNull(),
+        endeligRapportDato = rs.getTimestamp("endelig_rapport_dato").toLocalDateOrNull(),
+        kontrollAvsluttaDato = rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
+        rapportPublisertDato = rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
+        loeysingId = rs.getInt("loeysing_id"),
         reaksjon = Reaksjonstype.valueOf(rs.getString("reaksjon")),
         paaleggReaksjon = Reaksjonstype.valueOf(rs.getString("paalegg_reaksjon")),
         paaleggKlageReaksjon = Reaksjonstype.valueOf(rs.getString("paalegg_klage_reaksjon")),
@@ -64,6 +76,16 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         kontrollAvsluttaDato = rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
         rapportPublisertDato = rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
         sistLagra = rs.getTimestamp("sist_lagra")?.toInstant(),
+        loeysingId = rs.getInt("loeysing_id").takeUnless { rs.wasNull() },
+        reaksjon = rs.getString("reaksjon").takeUnless { rs.wasNull() }?.let { Reaksjonstype.valueOf(it) },
+        paaleggReaksjon = rs.getString("paalegg_reaksjon").takeUnless { rs.wasNull() }?.let { Reaksjonstype.valueOf(it) },
+        paaleggKlageReaksjon = rs.getString("paalegg_klage_reaksjon").takeUnless { rs.wasNull() }?.let { Reaksjonstype.valueOf(it) },
+        botReaksjon = rs.getString("bot_reaksjon").takeUnless { rs.wasNull() }?.let { Reaksjonstype.valueOf(it) },
+        botKlageReaksjon = rs.getString("bot_klage_reaksjon").takeUnless { rs.wasNull() }?.let { Reaksjonstype.valueOf(it) },
+        paaleggId = rs.getInt("paalegg_id").takeUnless { rs.wasNull() },
+        paaleggKlageId = rs.getInt("paalegg_klage_id").takeUnless { rs.wasNull() },
+        botId = rs.getInt("bot_id").takeUnless { rs.wasNull() },
+        botKlageId = rs.getInt("bot_klage_id").takeUnless { rs.wasNull() },
     )
   }
 
@@ -77,6 +99,13 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         ansvarleg,
         oppretta,
         frist,
+        varsel_sendt_dato,
+        status,
+        foerebels_rapport_sendt_dato,
+        svar_foerebels_rapport_dato,
+        endelig_rapport_dato,
+        kontroll_avslutta_dato,
+        rapport_publisert_dato,
         reaksjon,
         paalegg_reaksjon,
         paalegg_klage_reaksjon,
@@ -104,6 +133,13 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         ansvarleg,
         oppretta,
         frist,
+        varsel_sendt_dato,
+        status,
+        foerebels_rapport_sendt_dato,
+        svar_foerebels_rapport_dato,
+        endelig_rapport_dato,
+        kontroll_avslutta_dato,
+        rapport_publisert_dato,
         reaksjon,
         paalegg_reaksjon,
         paalegg_klage_reaksjon,
@@ -121,88 +157,115 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
           mapOf("id" to stryingsdataId),
           styringsdataListElementRowMapper)
 
-  fun getStyringsdataKontroll(
-      styringsdataId: Int,
-  ): List<Styringsdata.Kontroll> =
-      jdbcTemplate.query(
-          """
-      select
-        id,
-        kontroll_id,
-        ansvarleg,
-        oppretta,
-        frist,
-        varsel_sendt_dato,
-        status,
-        foerebels_rapport_sendt_dato,
-        svar_foerebels_rapport_dato,
-        endelig_rapport_dato,
-        kontroll_avslutta_dato,
-        rapport_publisert_dato,
-        sist_lagra
-      from styringsdata_kontroll
-        where id = :id 
-    """
-              .trimIndent(),
-          mapOf("id" to styringsdataId),
-          styringsdataKontrollRowMapper)
+   fun getStyringsdataKontroll(
+       styringsdataId: Int,
+   ): List<Styringsdata.Kontroll> =
+       jdbcTemplate.query(
+           """
+       select
+         id,
+         kontroll_id,
+         ansvarleg,
+         oppretta,
+         frist,
+         varsel_sendt_dato,
+         status,
+         foerebels_rapport_sendt_dato,
+         svar_foerebels_rapport_dato,
+         endelig_rapport_dato,
+         kontroll_avslutta_dato,
+         rapport_publisert_dato,
+         sist_lagra,
+         loeysing_id,
+         reaksjon,
+         paalegg_reaksjon,
+         paalegg_klage_reaksjon,
+         bot_reaksjon,
+         bot_klage_reaksjon,
+         paalegg_id,
+         paalegg_klage_id,
+         bot_id,
+         bot_klage_id
+       from styringsdata_kontroll
+         where id = :id 
+     """
+               .trimIndent(),
+           mapOf("id" to styringsdataId),
+           styringsdataKontrollRowMapper)
 
-  fun findStyringsdataKontroll(
-      kontrollId: Int,
-  ): Styringsdata.Kontroll? =
-      jdbcTemplate
-          .query(
-              """
-      select
-        id,
-        kontroll_id,
-        ansvarleg,
-        oppretta,
-        frist,
-        varsel_sendt_dato,
-        status,
-        foerebels_rapport_sendt_dato,
-        svar_foerebels_rapport_dato,
-        endelig_rapport_dato,
-        kontroll_avslutta_dato,
-        rapport_publisert_dato,
-        sist_lagra
-      from styringsdata_kontroll
-        where kontroll_id = :kontroll_id 
-    """
-                  .trimIndent(),
-              mapOf("kontroll_id" to kontrollId),
-              styringsdataKontrollRowMapper)
-          .firstOrNull()
+   fun findStyringsdataKontroll(
+       kontrollId: Int,
+   ): Styringsdata.Kontroll? =
+       jdbcTemplate
+           .query(
+               """
+       select
+         id,
+         kontroll_id,
+         ansvarleg,
+         oppretta,
+         frist,
+         varsel_sendt_dato,
+         status,
+         foerebels_rapport_sendt_dato,
+         svar_foerebels_rapport_dato,
+         endelig_rapport_dato,
+         kontroll_avslutta_dato,
+         rapport_publisert_dato,
+         sist_lagra,
+         loeysing_id,
+         reaksjon,
+         paalegg_reaksjon,
+         paalegg_klage_reaksjon,
+         bot_reaksjon,
+         bot_klage_reaksjon,
+         paalegg_id,
+         paalegg_klage_id,
+         bot_id,
+         bot_klage_id
+       from styringsdata_kontroll
+         where kontroll_id = :kontroll_id 
+     """
+                   .trimIndent(),
+               mapOf("kontroll_id" to kontrollId),
+               styringsdataKontrollRowMapper)
+           .firstOrNull()
 
-  fun findStyringsdataLoeysing(
-      kontrollId: Int,
-  ): List<StyringsdataListElement> =
-      jdbcTemplate.query(
-          """
-      select
-        id,
-        kontroll_id,
-        loeysing_id,
-        ansvarleg,
-        oppretta,
-        frist,
-        reaksjon,
-        paalegg_reaksjon,
-        paalegg_klage_reaksjon,
-        bot_reaksjon,
-        bot_klage_reaksjon,
-        paalegg_id,
-        paalegg_klage_id,
-        bot_id,
-        bot_klage_id,
-        sist_lagra
-      from styringsdata_loeysing
-        where kontroll_id = :kontrollId 
-    """
-              .trimIndent(),
-          mapOf("kontrollId" to kontrollId),
-          styringsdataListElementRowMapper)
+   fun findStyringsdataLoeysing(
+       kontrollId: Int,
+   ): List<StyringsdataListElement> =
+       jdbcTemplate.query(
+           """
+       select
+         id,
+         kontroll_id,
+         loeysing_id,
+         ansvarleg,
+         oppretta,
+         frist,
+         varsel_sendt_dato,
+         status,
+         foerebels_rapport_sendt_dato,
+         svar_foerebels_rapport_dato,
+         endelig_rapport_dato,
+         kontroll_avslutta_dato,
+         rapport_publisert_dato,
+         reaksjon,
+         paalegg_reaksjon,
+         paalegg_klage_reaksjon,
+         bot_reaksjon,
+         bot_klage_reaksjon,
+         paalegg_id,
+         paalegg_klage_id,
+         bot_id,
+         bot_klage_id,
+         sist_lagra
+       from styringsdata_loeysing
+         where kontroll_id = :kontrollId 
+     """
+               .trimIndent(),
+           mapOf("kontrollId" to kontrollId),
+           styringsdataListElementRowMapper)
 
   fun getPaalegg(id: Int): Styringsdata.Loeysing.Paalegg? =
       jdbcTemplate.queryForObject(
@@ -374,97 +437,147 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
             "sist_lagra" to sistLagra))
   }
 
-  @Transactional
-  fun createStyringsdataKontroll(styringsdata: Styringsdata.Kontroll): Result<Int> = runCatching {
-    val sistLagra = Timestamp.from(Instant.now())
+   @Transactional
+   fun createStyringsdataKontroll(styringsdata: Styringsdata.Kontroll): Result<Int> = runCatching {
+     val sistLagra = Timestamp.from(Instant.now())
 
-    jdbcTemplate.queryForObject(
-        """
-        insert into styringsdata_kontroll (
-          kontroll_id,
-          ansvarleg,
-          oppretta,
-          frist,
-          varsel_sendt_dato,
-          status,
-          foerebels_rapport_sendt_dato,
-          svar_foerebels_rapport_dato,
-          endelig_rapport_dato,
-          kontroll_avslutta_dato,
-          rapport_publisert_dato,
-          sist_lagra
-        ) values (
-          :kontroll_id,
-          :ansvarleg,
-          :oppretta,
-          :frist,
-          :varsel_sendt_dato,
-          :status,
-          :foerebels_rapport_sendt_dato,
-          :svar_foerebels_rapport_dato,
-          :endelig_rapport_dato,
-          :kontroll_avslutta_dato,
-          :rapport_publisert_dato,
-          :sist_lagra
-        ) returning id
-      """
-            .trimIndent(),
-        mapOf(
-            "kontroll_id" to styringsdata.kontrollId,
-            "ansvarleg" to styringsdata.ansvarleg,
-            "oppretta" to styringsdata.oppretta.toTimestampNullable(),
-            "frist" to styringsdata.frist.toTimestampNullable(),
-            "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
-            "status" to styringsdata.status?.name,
-            "foerebels_rapport_sendt_dato" to
-                styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
-            "svar_foerebels_rapport_dato" to
-                styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
-            "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
-            "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
-            "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
-            "sist_lagra" to sistLagra,
-        ),
-        Int::class.java)!!
-  }
+     jdbcTemplate.queryForObject(
+         """
+         insert into styringsdata_kontroll (
+           kontroll_id,
+           ansvarleg,
+           oppretta,
+           frist,
+           varsel_sendt_dato,
+           status,
+           foerebels_rapport_sendt_dato,
+           svar_foerebels_rapport_dato,
+           endelig_rapport_dato,
+           kontroll_avslutta_dato,
+           rapport_publisert_dato,
+           sist_lagra,
+           loeysing_id,
+           reaksjon,
+           paalegg_reaksjon,
+           paalegg_klage_reaksjon,
+           bot_reaksjon,
+           bot_klage_reaksjon,
+           paalegg_id,
+           paalegg_klage_id,
+           bot_id,
+           bot_klage_id
+         ) values (
+           :kontroll_id,
+           :ansvarleg,
+           :oppretta,
+           :frist,
+           :varsel_sendt_dato,
+           :status,
+           :foerebels_rapport_sendt_dato,
+           :svar_foerebels_rapport_dato,
+           :endelig_rapport_dato,
+           :kontroll_avslutta_dato,
+           :rapport_publisert_dato,
+           :sist_lagra,
+           :loeysing_id,
+           :reaksjon,
+           :paalegg_reaksjon,
+           :paalegg_klage_reaksjon,
+           :bot_reaksjon,
+           :bot_klage_reaksjon,
+           :paalegg_id,
+           :paalegg_klage_id,
+           :bot_id,
+           :bot_klage_id
+         ) returning id
+       """
+             .trimIndent(),
+         mapOf(
+             "kontroll_id" to styringsdata.kontrollId,
+             "ansvarleg" to styringsdata.ansvarleg,
+             "oppretta" to styringsdata.oppretta.toTimestampNullable(),
+             "frist" to styringsdata.frist.toTimestampNullable(),
+             "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
+             "status" to styringsdata.status?.name,
+             "foerebels_rapport_sendt_dato" to
+                 styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
+             "svar_foerebels_rapport_dato" to
+                 styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
+             "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
+             "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
+             "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
+             "sist_lagra" to sistLagra,
+             "loeysing_id" to styringsdata.loeysingId,
+             "reaksjon" to styringsdata.reaksjon?.name,
+             "paalegg_reaksjon" to styringsdata.paaleggReaksjon?.name,
+             "paalegg_klage_reaksjon" to styringsdata.paaleggKlageReaksjon?.name,
+             "bot_reaksjon" to styringsdata.botReaksjon?.name,
+             "bot_klage_reaksjon" to styringsdata.botKlageReaksjon?.name,
+             "paalegg_id" to styringsdata.paaleggId,
+             "paalegg_klage_id" to styringsdata.paaleggKlageId,
+             "bot_id" to styringsdata.botId,
+             "bot_klage_id" to styringsdata.botKlageId,
+         ),
+         Int::class.java)!!
+   }
 
-  @Transactional
-  fun updateStyringsdataKontroll(id: Int, styringsdata: Styringsdata.Kontroll) {
-    val sistLagra = Timestamp.from(Instant.now())
+   @Transactional
+   fun updateStyringsdataKontroll(id: Int, styringsdata: Styringsdata.Kontroll) {
+     val sistLagra = Timestamp.from(Instant.now())
 
-    jdbcTemplate.update(
-        """
-              update styringsdata_kontroll set
-ansvarleg = :ansvarleg,
-oppretta = :oppretta,
-frist = :frist,
-varsel_sendt_dato = :varsel_sendt_dato,
-status = :status,
-foerebels_rapport_sendt_dato = :foerebels_rapport_sendt_dato,
-svar_foerebels_rapport_dato = :svar_foerebels_rapport_dato,
-endelig_rapport_dato = :endelig_rapport_dato,
-kontroll_avslutta_dato = :kontroll_avslutta_dato,
-rapport_publisert_dato = :rapport_publisert_dato,
-sist_lagra = :sist_lagra
-              where id = :id
-          """
-            .trimIndent(),
-        mapOf(
-            "id" to id,
-            "ansvarleg" to styringsdata.ansvarleg,
-            "oppretta" to styringsdata.oppretta.toTimestampNullable(),
-            "frist" to styringsdata.frist.toTimestampNullable(),
-            "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
-            "status" to styringsdata.status?.name,
-            "foerebels_rapport_sendt_dato" to
-                styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
-            "svar_foerebels_rapport_dato" to
-                styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
-            "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
-            "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
-            "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
-            "sist_lagra" to sistLagra))
-  }
+     jdbcTemplate.update(
+         """
+               update styringsdata_kontroll set
+ ansvarleg = :ansvarleg,
+ oppretta = :oppretta,
+ frist = :frist,
+ varsel_sendt_dato = :varsel_sendt_dato,
+ status = :status,
+ foerebels_rapport_sendt_dato = :foerebels_rapport_sendt_dato,
+ svar_foerebels_rapport_dato = :svar_foerebels_rapport_dato,
+ endelig_rapport_dato = :endelig_rapport_dato,
+ kontroll_avslutta_dato = :kontroll_avslutta_dato,
+ rapport_publisert_dato = :rapport_publisert_dato,
+ sist_lagra = :sist_lagra,
+ loeysing_id = :loeysing_id,
+ reaksjon = :reaksjon,
+ paalegg_reaksjon = :paalegg_reaksjon,
+ paalegg_klage_reaksjon = :paalegg_klage_reaksjon,
+ bot_reaksjon = :bot_reaksjon,
+ bot_klage_reaksjon = :bot_klage_reaksjon,
+ paalegg_id = :paalegg_id,
+ paalegg_klage_id = :paalegg_klage_id,
+ bot_id = :bot_id,
+ bot_klage_id = :bot_klage_id
+               where id = :id
+           """
+             .trimIndent(),
+         mapOf(
+             "id" to id,
+             "ansvarleg" to styringsdata.ansvarleg,
+             "oppretta" to styringsdata.oppretta.toTimestampNullable(),
+             "frist" to styringsdata.frist.toTimestampNullable(),
+             "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
+             "status" to styringsdata.status?.name,
+             "foerebels_rapport_sendt_dato" to
+                 styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
+             "svar_foerebels_rapport_dato" to
+                 styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
+             "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
+             "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
+             "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
+             "sist_lagra" to sistLagra,
+             "loeysing_id" to styringsdata.loeysingId,
+             "reaksjon" to styringsdata.reaksjon?.name,
+             "paalegg_reaksjon" to styringsdata.paaleggReaksjon?.name,
+             "paalegg_klage_reaksjon" to styringsdata.paaleggKlageReaksjon?.name,
+             "bot_reaksjon" to styringsdata.botReaksjon?.name,
+             "bot_klage_reaksjon" to styringsdata.botKlageReaksjon?.name,
+             "paalegg_id" to styringsdata.paaleggId,
+             "paalegg_klage_id" to styringsdata.paaleggKlageId,
+             "bot_id" to styringsdata.botId,
+             "bot_klage_id" to styringsdata.botKlageId))
+   }
 
   private fun insertPaalegg(paalegg: Styringsdata.Loeysing.Paalegg): Int {
     val id =
@@ -592,4 +705,82 @@ sist_lagra = :sist_lagra
 
     return bot.id!!
   }
+
+   fun getStyringsdataKontrollAsListElement(kontrollId: Int): StyringsdataListElement? =
+       jdbcTemplate
+           .query(
+               """
+       select
+         id,
+         kontroll_id,
+         loeysing_id,
+         ansvarleg,
+         oppretta,
+         frist,
+         varsel_sendt_dato,
+         status,
+         foerebels_rapport_sendt_dato,
+         svar_foerebels_rapport_dato,
+         endelig_rapport_dato,
+         kontroll_avslutta_dato,
+         rapport_publisert_dato,
+         reaksjon,
+         paalegg_reaksjon,
+         paalegg_klage_reaksjon,
+         bot_reaksjon,
+         bot_klage_reaksjon,
+         paalegg_id,
+         paalegg_klage_id,
+         bot_id,
+         bot_klage_id,
+         sist_lagra
+       from styringsdata_kontroll
+         where kontroll_id = :kontroll_id 
+     """
+                   .trimIndent(),
+               mapOf("kontroll_id" to kontrollId),
+               styringsdataListElementRowMapper)
+           .firstOrNull()
+
+   fun getStyringsdataKontrollByIdAsListElement(stryingsdataId: Int): StyringsdataListElement? =
+       jdbcTemplate
+           .query(
+               """
+       select
+         id,
+         kontroll_id,
+         loeysing_id,
+         ansvarleg,
+         oppretta,
+         frist,
+         varsel_sendt_dato,
+         status,
+         foerebels_rapport_sendt_dato,
+         svar_foerebels_rapport_dato,
+         endelig_rapport_dato,
+         kontroll_avslutta_dato,
+         rapport_publisert_dato,
+         reaksjon,
+         paalegg_reaksjon,
+         paalegg_klage_reaksjon,
+         bot_reaksjon,
+         bot_klage_reaksjon,
+         paalegg_id,
+         paalegg_klage_id,
+         bot_id,
+         bot_klage_id,
+         sist_lagra
+       from styringsdata_kontroll
+         where id = :id 
+     """
+                   .trimIndent(),
+               mapOf("id" to stryingsdataId),
+               styringsdataListElementRowMapper)
+           .firstOrNull()
+
+   fun getAllStyringsdata(kontrollId: Int): List<StyringsdataListElement> {
+     val kontroll = getStyringsdataKontrollAsListElement(kontrollId)?.let { listOf(it) } ?: emptyList()
+     val loeysing = findStyringsdataLoeysing(kontrollId)
+     return (kontroll + loeysing).sortedBy { it.sistLagra }
+   }
 }

@@ -107,7 +107,7 @@ class KontrollService(
 
 
   private fun getVirksomheterForKontroll(kontrollDB: KontrollDAO.KontrollDB): List<String> {
-    runCatching { getLoeysingarlistFromUtval(kontrollDB.utval).map { it.orgnummer }.distinct() }
+    runCatching { getLoeysingarlistFromUtval(kontrollDB.utval).map { it.namn }.distinct() }
         .fold(
             onSuccess = {
               return it
