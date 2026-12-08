@@ -52,13 +52,13 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
             bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
             botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
             sistLagra = styringsdata.sistLagra,
-            varselSendtDato = TODO(),
-            status = TODO(),
-            foerebelsRapportSendtDato = TODO(),
-            svarFoerebelsRapportDato = TODO(),
-            endeligRapportDato = TODO(),
-            kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO()
+            varselSendtDato = styringsdata.varselSendtDato,
+            status = styringsdata.status,
+            foerebelsRapportSendtDato = styringsdata.foerebelsRapportSendtDato,
+            svarFoerebelsRapportDato = styringsdata.svarFoerebelsRapportDato,
+            endeligRapportDato = styringsdata.endeligRapportDato,
+            kontrollAvsluttaDato = styringsdata.kontrollAvsluttaDato,
+            rapportPublisertDato = styringsdata.rapportPublisertDato
         )
       }
     } else {

@@ -8,6 +8,8 @@ ALTER TABLE styringsdata_loeysing
     ADD COLUMN rapport_publisert_dato DATE;
 
 ALTER TABLE styringsdata_kontroll
+    ADD COLUMN reaksjon VARCHAR(255),
+    ADD COLUMN paalegg_reaksjon VARCHAR(255),
     ADD COLUMN paalegg_klage_reaksjon VARCHAR(255),
     ADD COLUMN bot_reaksjon VARCHAR(255),
     ADD COLUMN bot_klage_reaksjon VARCHAR(255),
