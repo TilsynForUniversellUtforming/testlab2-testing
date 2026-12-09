@@ -58,8 +58,7 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
             svarFoerebelsRapportDato = styringsdata.svarFoerebelsRapportDato,
             endeligRapportDato = styringsdata.endeligRapportDato,
             kontrollAvsluttaDato = styringsdata.kontrollAvsluttaDato,
-            rapportPublisertDato = styringsdata.rapportPublisertDato
-        )
+            rapportPublisertDato = styringsdata.rapportPublisertDato)
       }
     } else {
       styringsdataDAO.getStyringsdataKontroll(stryingsdataId).firstOrNull()
@@ -102,6 +101,18 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
           error("Kan ikkje opprette denne typen styringsdata")
         }
       }
+
+    @GetMapping("list")
+    fun getAllStyringsdata(): List<StyringsdataListElement> {
+            return styringsdataDAO.getAllStyringsdata().map { styringsdata ->
+            styringsdata.copy(
+                paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
+                klage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
+                bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
+                botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) }
+            )
+        }
+    }
 
   private fun location(styringsdata: Styringsdata, id: Int): URI {
     val type =

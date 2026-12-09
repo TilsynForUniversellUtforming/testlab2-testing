@@ -13,11 +13,11 @@ class WebConfig : WebMvcConfigurer {
     configurer.defaultContentType(MediaType.APPLICATION_JSON)
   }
 
-
   override fun configureMessageConverters(builder: HttpMessageConverters.ServerBuilder) {
     builder.configureMessageConverters { converter ->
       if (converter is JacksonJsonHttpMessageConverter) {
-        converter.supportedMediaTypes = listOf(MediaType.APPLICATION_JSON, MediaType.APPLICATION_OCTET_STREAM)
+        converter.supportedMediaTypes =
+            listOf(MediaType.APPLICATION_JSON, MediaType.APPLICATION_OCTET_STREAM)
       }
     }
   }

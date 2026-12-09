@@ -317,8 +317,7 @@ class KontrollCleanupServiceTest(
                 svarFoerebelsRapportDato = TODO(),
                 endeligRapportDato = TODO(),
                 kontrollAvsluttaDato = TODO(),
-                rapportPublisertDato = TODO()
-            ))
+                rapportPublisertDato = TODO()))
         .getOrThrow()
   }
 

@@ -140,8 +140,7 @@ class StyringsdataDAOTest(
               svarFoerebelsRapportDato = TODO(),
               endeligRapportDato = TODO(),
               kontrollAvsluttaDato = TODO(),
-              rapportPublisertDato = TODO()
-          )
+              rapportPublisertDato = TODO())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -190,8 +189,7 @@ class StyringsdataDAOTest(
               svarFoerebelsRapportDato = TODO(),
               endeligRapportDato = TODO(),
               kontrollAvsluttaDato = TODO(),
-              rapportPublisertDato = TODO()
-          )
+              rapportPublisertDato = TODO())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -243,8 +241,7 @@ class StyringsdataDAOTest(
               svarFoerebelsRapportDato = TODO(),
               endeligRapportDato = TODO(),
               kontrollAvsluttaDato = TODO(),
-              rapportPublisertDato = TODO()
-          )
+              rapportPublisertDato = TODO())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -293,8 +290,7 @@ class StyringsdataDAOTest(
               svarFoerebelsRapportDato = TODO(),
               endeligRapportDato = TODO(),
               kontrollAvsluttaDato = TODO(),
-              rapportPublisertDato = TODO()
-          )
+              rapportPublisertDato = TODO())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -349,8 +345,7 @@ class StyringsdataDAOTest(
             svarFoerebelsRapportDato = TODO(),
             endeligRapportDato = TODO(),
             kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO()
-        )
+            rapportPublisertDato = TODO())
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

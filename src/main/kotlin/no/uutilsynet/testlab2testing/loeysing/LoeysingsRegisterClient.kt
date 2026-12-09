@@ -21,8 +21,7 @@ data class LoeysingsRegisterProperties(val host: String)
 private const val LOEYSINGSREGISTER_NEW_NOT_FOUND =
     "loeysingsregisteret returnerte ikkje ein location da vi oppretta ei ny løysing"
 
-private const val NOT_FOUND_ERROR_MESSAGE =
-    "Feil ved søk i loeysingsregisteret for søk"
+private const val NOT_FOUND_ERROR_MESSAGE = "Feil ved søk i loeysingsregisteret for søk"
 
 @Component
 class LoeysingsRegisterClient(
@@ -68,40 +67,46 @@ class LoeysingsRegisterClient(
   @Cacheable("loeysingar", unless = "#result==null")
   fun getManyWithoutVerksemd(idList: List<Int>, tidspunkt: Instant): Result<List<Loeysing>> {
     return runCatching {
-      if (idList.isEmpty()) {
-        emptyList()
-      } else {
-        val uri =
-            UriComponentsBuilder.fromUriString(properties.host)
-                .pathSegment("v1", "loeysing")
-                .queryParam("ids", idList.joinToString(","))
-                .queryParam("atTime", ISO_INSTANT.format(tidspunkt))
-                .build()
-                .toUri()
+          if (idList.isEmpty()) {
+            emptyList()
+          } else {
+            val uri =
+                UriComponentsBuilder.fromUriString(properties.host)
+                    .pathSegment("v1", "loeysing")
+                    .queryParam("ids", idList.joinToString(","))
+                    .queryParam("atTime", ISO_INSTANT.format(tidspunkt))
+                    .build()
+                    .toUri()
 
-        restClient.get().uri(uri).retrieve().body<Array<Loeysing>>()?.toList()
-            ?: throw NoSuchElementException(
-                "loeysingsregisteret returnerte null for id-ane ${idList.joinToString(",")}")
-      }
-    }
-        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
-            throw it}
+            restClient.get().uri(uri).retrieve().body<Array<Loeysing>>()?.toList()
+                ?: throw NoSuchElementException(
+                    "loeysingsregisteret returnerte null for id-ane ${idList.joinToString(",")}")
+          }
+        }
+        .onFailure {
+          logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
+          throw it
+        }
   }
 
   fun search(search: String): Result<List<Loeysing>> {
     return runCatching {
-      val uri =
-          UriComponentsBuilder.fromUriString(properties.host)
-              .pathSegment("v1", "loeysing")
-              .queryParam("search", search)
-              .build()
-              .toUriString()
+          val uri =
+              UriComponentsBuilder.fromUriString(properties.host)
+                  .pathSegment("v1", "loeysing")
+                  .queryParam("search", search)
+                  .build()
+                  .toUriString()
 
-      restClient.get().uri(uri).retrieve().body<Array<Loeysing.Simple>>()?.map { it.toLoeysing() }
-          ?: throw NoSuchElementException("loeysingsregisteret returnerte null for søk $search")
-    }
-        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $search {}" , it.message)
-        throw it}
+          restClient.get().uri(uri).retrieve().body<Array<Loeysing.Simple>>()?.map {
+            it.toLoeysing()
+          }
+              ?: throw NoSuchElementException("loeysingsregisteret returnerte null for søk $search")
+        }
+        .onFailure {
+          logger.error("$NOT_FOUND_ERROR_MESSAGE $search {}", it.message)
+          throw it
+        }
   }
 
   @CacheEvict(key = "#id", cacheNames = ["loeysing", "loeysingar"])
@@ -126,24 +131,26 @@ class LoeysingsRegisterClient(
     val unique = idList.toSet().toList()
 
     return runCatching {
-      if (idList.isEmpty()) {
-        emptyList()
-      } else {
-        val uri =
-            UriComponentsBuilder.fromUriString(properties.host)
-                .pathSegment("v1", "loeysing", "expanded")
-                .queryParam("ids", unique.joinToString(","))
-                .queryParam("atTime", Instant.now(clockProvider.clock))
-                .build()
-                .toUri()
+          if (idList.isEmpty()) {
+            emptyList()
+          } else {
+            val uri =
+                UriComponentsBuilder.fromUriString(properties.host)
+                    .pathSegment("v1", "loeysing", "expanded")
+                    .queryParam("ids", unique.joinToString(","))
+                    .queryParam("atTime", Instant.now(clockProvider.clock))
+                    .build()
+                    .toUri()
 
-        restClient.get().uri(uri).retrieve().body<Array<Loeysing.Expanded>>()?.toList()
-            ?: throw NoSuchElementException(
-                "loeysingsregisteret returnerte null for id-ane ${unique.joinToString(",")}")
-      }
-    }
-        .onFailure { logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
-            throw it}
+            restClient.get().uri(uri).retrieve().body<Array<Loeysing.Expanded>>()?.toList()
+                ?: throw NoSuchElementException(
+                    "loeysingsregisteret returnerte null for id-ane ${unique.joinToString(",")}")
+          }
+        }
+        .onFailure {
+          logger.error("$NOT_FOUND_ERROR_MESSAGE $idList {}", it.message)
+          throw it
+        }
   }
 
   fun getManyExpanded(id: List<Int>): Result<List<Loeysing.Expanded>> {

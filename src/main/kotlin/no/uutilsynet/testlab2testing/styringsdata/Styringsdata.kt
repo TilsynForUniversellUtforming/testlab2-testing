@@ -35,7 +35,6 @@ sealed class Styringsdata {
       val endeligRapportDato: LocalDate?,
       val kontrollAvsluttaDato: LocalDate?,
       val rapportPublisertDato: LocalDate?,
-
       val loeysingId: Int,
       val reaksjon: Reaksjonstype,
       val paaleggReaksjon: Reaksjonstype,
@@ -130,9 +129,13 @@ data class StyringsdataListElement(
     val botReaksjon: Reaksjonstype,
     val botKlageReaksjon: Reaksjonstype,
     val paaleggId: Int? = null,
+    val paalegg: Loeysing.Paalegg? = null,
     val paaleggKlageId: Int? = null,
+    val klage: Loeysing.Klage? = null,
     val botId: Int? = null,
+    val bot: Loeysing.Bot? = null,
     val botKlageId: Int? = null,
+    val botKlage: Loeysing.Klage? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon

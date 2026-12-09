@@ -72,8 +72,7 @@ class StyringsdataResourceTest(
             svarFoerebelsRapportDato = TODO(),
             endeligRapportDato = TODO(),
             kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO()
-        )
+            rapportPublisertDato = TODO())
 
     locationLoeysing =
         client
@@ -312,8 +311,7 @@ class StyringsdataResourceTest(
             svarFoerebelsRapportDato = TODO(),
             endeligRapportDato = TODO(),
             kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO()
-        )
+            rapportPublisertDato = TODO())
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

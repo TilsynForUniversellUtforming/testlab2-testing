@@ -28,9 +28,8 @@ class TestgrunnlagService(
     val opprinneligTestgrunnlag =
         testgrunnlagDAO.getOpprinneligTestgrunnlag(testgrunnlag.kontrollId)
 
-
     return if (opprinneligTestgrunnlag.isSuccess) {
-        val existing = opprinneligTestgrunnlag.getOrThrow()
+      val existing = opprinneligTestgrunnlag.getOrThrow()
       opprinneligTestgrunnlag
           .mapCatching { testgrunnlagDAO.getTestgrunnlag(it) }
           .mapCatching { updateExisting(it.getOrThrow(), testgrunnlag) }
