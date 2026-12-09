@@ -66,13 +66,13 @@ class StyringsdataResourceTest(
             bot = null,
             botKlage = null,
             sistLagra = Instant.now(),
-            varselSendtDato = TODO(),
-            status = TODO(),
-            foerebelsRapportSendtDato = TODO(),
-            svarFoerebelsRapportDato = TODO(),
-            endeligRapportDato = TODO(),
-            kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO())
+            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            status = StyringsdataKontrollStatus.paagar,
+            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
 
     locationLoeysing =
         client
@@ -305,13 +305,13 @@ class StyringsdataResourceTest(
             bot = null,
             botKlage = null,
             sistLagra = Instant.now(),
-            varselSendtDato = TODO(),
-            status = TODO(),
-            foerebelsRapportSendtDato = TODO(),
-            svarFoerebelsRapportDato = TODO(),
-            endeligRapportDato = TODO(),
-            kontrollAvsluttaDato = TODO(),
-            rapportPublisertDato = TODO())
+            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            status = StyringsdataKontrollStatus.paagar,
+            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 
