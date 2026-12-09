@@ -94,11 +94,7 @@ class TestResultatResource(
             bildeService.deleteBilder(id).getOrThrow()
             testResultatDAO.delete(id).getOrThrow()
           }
-          .fold(
-              { ResponseEntity.ok().build() },
-              {
-               throw it
-              })
+          .fold({ ResponseEntity.ok().build() }, { throw it })
 
   private fun location(id: Int) =
       ServletUriComponentsBuilder.fromCurrentRequest().path("/$id").buildAndExpand(id).toUri()

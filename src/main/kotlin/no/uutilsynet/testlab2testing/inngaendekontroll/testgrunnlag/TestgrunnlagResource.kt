@@ -61,7 +61,7 @@ class TestgrunnlagResource(
                 ResponseEntity.created(location(testgrunnlagId)).build()
               },
               onFailure = {
-                logger.error("Kunne ikkje lage retest av testresultat" , it)
+                logger.error("Kunne ikkje lage retest av testresultat", it)
                 ResponseEntity.internalServerError().body(it.message)
               })
 
@@ -111,18 +111,18 @@ class TestgrunnlagResource(
     return ResponseEntity.ok(testgrunnlagService.getTestgrunnlagForBrukar(userId))
   }
 
-    @Hidden
-    @PreAuthorize("hasRole('brukar_editor')")
-    @DeleteMapping("/testgrunnlagId/{testgrunnlagId}")
-    fun deleteTestgrunnlagData(@PathVariable testgrunnlagId: Int): ResponseEntity<Unit> {
-        return runCatching { kontrollCleanupService.cleanupTestgrunnlagData(testgrunnlagId) }
-            .fold(
-                onSuccess = { ResponseEntity.noContent().build() },
-                onFailure = {
-                    logger.error("Feil ved sletting av testgrunnlag $testgrunnlagId", it)
-                    ResponseEntity.internalServerError().build()
-                })
-    }
+  @Hidden
+  @PreAuthorize("hasRole('brukar_editor')")
+  @DeleteMapping("/testgrunnlagId/{testgrunnlagId}")
+  fun deleteTestgrunnlagData(@PathVariable testgrunnlagId: Int): ResponseEntity<Unit> {
+    return runCatching { kontrollCleanupService.cleanupTestgrunnlagData(testgrunnlagId) }
+        .fold(
+            onSuccess = { ResponseEntity.noContent().build() },
+            onFailure = {
+              logger.error("Feil ved sletting av testgrunnlag $testgrunnlagId", it)
+              ResponseEntity.internalServerError().build()
+            })
+  }
 
   private fun location(id: Int) =
       ServletUriComponentsBuilder.fromCurrentServletMapping()

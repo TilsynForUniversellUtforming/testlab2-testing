@@ -133,7 +133,14 @@ class StyringsdataDAOTest(
               paaleggKlage = null,
               bot = null,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              status = StyringsdataKontrollStatus.paagar,
+              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -175,7 +182,14 @@ class StyringsdataDAOTest(
               paaleggKlage = paaleggKlage,
               bot = null,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              status = StyringsdataKontrollStatus.paagar,
+              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -220,7 +234,14 @@ class StyringsdataDAOTest(
               paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
               bot = bot,
               botKlage = null,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              status = StyringsdataKontrollStatus.paagar,
+              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -258,11 +279,18 @@ class StyringsdataDAOTest(
               paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
               botReaksjon = styringsdata.botReaksjon,
               botKlageReaksjon = styringsdata.botKlageReaksjon,
-              paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
+              paalegg   = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
               paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
               bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
               botKlage = botKlage,
-              sistLagra = styringsdata.sistLagra)
+              sistLagra = styringsdata.sistLagra,
+              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              status = StyringsdataKontrollStatus.paagar,
+              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -310,7 +338,14 @@ class StyringsdataDAOTest(
             paaleggKlage = null,
             bot = null,
             botKlage = null,
-            sistLagra = Instant.now())
+            sistLagra = Instant.now(),
+            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            status = StyringsdataKontrollStatus.paagar,
+            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

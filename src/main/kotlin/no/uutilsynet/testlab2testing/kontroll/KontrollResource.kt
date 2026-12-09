@@ -56,7 +56,7 @@ class KontrollResource(
             onSuccess = { location -> ResponseEntity.created(location).build() },
             onFailure = {
               logger.error("Feil ved oppretting av kontroll", it)
-             throw it
+              throw it
             })
   }
 
@@ -67,8 +67,8 @@ class KontrollResource(
         .fold(
             onSuccess = { ResponseEntity.ok(it) },
             onFailure = {
-                  logger.error("Feil ved henting av kontroll", it)
-                  throw it
+              logger.error("Feil ved henting av kontroll", it)
+              throw it
             })
   }
 
@@ -82,7 +82,7 @@ class KontrollResource(
             onSuccess = { ResponseEntity.noContent().build() },
             onFailure = {
               logger.error("Feil ved sletting av kontroll", it)
-                throw it
+              throw it
             })
   }
 
@@ -109,7 +109,7 @@ class KontrollResource(
               }
               is KontrollUpdate.Sideutval -> {
                 val (kontroll, sideutvalList) = updateBody
-                  logger.info(sideutvalList.toString())
+                logger.info(sideutvalList.toString())
                 kontrollDAO.updateKontroll(kontroll, sideutvalList).getOrThrow()
               }
             }
@@ -163,9 +163,7 @@ class KontrollResource(
   ): ResponseEntity<List<KontrollListItem>> {
     return kontrollService
         .getKontrollListByUser(userId)
-        .fold(
-            onSuccess = { ResponseEntity.ok().body(it) },
-            onFailure = { throw it })
+        .fold(onSuccess = { ResponseEntity.ok().body(it) }, onFailure = { throw it })
   }
 
   fun createOrUpdateTestgrunnlag(kontrollId: Int): Result<Int> {

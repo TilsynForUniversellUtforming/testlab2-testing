@@ -4,6 +4,7 @@ import java.net.URI
 import java.time.Instant
 import java.time.LocalDate
 import no.uutilsynet.testlab2.constants.Reaksjonstype
+import no.uutilsynet.testlab2.constants.StyringsdataKontrollStatus
 import no.uutilsynet.testlab2testing.inngaendekontroll.testgrunnlag.TestgrunnlagDAO
 import no.uutilsynet.testlab2testing.inngaendekontroll.testgrunnlag.TestgrunnlagDeleteDAO
 import no.uutilsynet.testlab2testing.kontroll.delete.KontrollCleanupService
@@ -310,7 +311,14 @@ class KontrollCleanupServiceTest(
                 paalegg = null,
                 paaleggKlage = null,
                 bot = null,
-                botKlage = null))
+                botKlage = null,
+                varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                status = StyringsdataKontrollStatus.paagar,
+                foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()))
         .getOrThrow()
   }
 

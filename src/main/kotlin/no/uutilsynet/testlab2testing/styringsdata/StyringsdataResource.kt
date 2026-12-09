@@ -1,5 +1,7 @@
 package no.uutilsynet.testlab2testing.styringsdata
 
+import no.uutilsynet.testlab2testing.loeysing.LoeysingsRegisterClient
+import no.uutilsynet.testlab2testing.resultat.ResultatDAO
 import java.net.URI
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
@@ -15,7 +17,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 @RestController
 @RequestMapping("/styringsdata")
-class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
+class StyringsdataResource(
+    private val styringsdataDAO: StyringsdataDAO,
+    private val loeysingsRegisterClient: LoeysingsRegisterClient,
+    private val resultatDAO: ResultatDAO
+) {
 
   private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
 
@@ -37,8 +43,8 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
         ->
         Styringsdata.Loeysing(
             id = styringsdata.id,
-            loeysingId = styringsdata.kontrollId,
-            kontrollId = styringsdata.loeysingId,
+            loeysingId = styringsdata.loeysingId,
+            kontrollId = styringsdata.kontrollId,
             ansvarleg = styringsdata.ansvarleg,
             oppretta = styringsdata.oppretta,
             frist = styringsdata.frist,
@@ -51,7 +57,14 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
             paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
             bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
             botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
-            sistLagra = styringsdata.sistLagra)
+            sistLagra = styringsdata.sistLagra,
+            varselSendtDato = styringsdata.varselSendtDato,
+            status = styringsdata.status,
+            foerebelsRapportSendtDato = styringsdata.foerebelsRapportSendtDato,
+            svarFoerebelsRapportDato = styringsdata.svarFoerebelsRapportDato,
+            endeligRapportDato = styringsdata.endeligRapportDato,
+            kontrollAvsluttaDato = styringsdata.kontrollAvsluttaDato,
+            rapportPublisertDato = styringsdata.rapportPublisertDato)
       }
     } else {
       styringsdataDAO.getStyringsdataKontroll(stryingsdataId).firstOrNull()
@@ -94,6 +107,22 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
           error("Kan ikkje opprette denne typen styringsdata")
         }
       }
+
+    @GetMapping("list")
+    fun getAllStyringsdata(): List<StyringsdataListElement> {
+            return styringsdataDAO.getAllStyringsdata().map { styringsdata ->
+                val score = resultatDAO.getResultatKontrollLoeysing(styringsdata.kontrollId, styringsdata.loeysingId)
+                    .firstOrNull()?.score
+            styringsdata.copy(
+                paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
+                klage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
+                bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
+                botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
+                loeysing = styringsdata.loeysingId.let { loeysingsRegisterClient.getLoeysingFromId(it) },
+                score = score
+            )
+        }
+    }
 
   private fun location(styringsdata: Styringsdata, id: Int): URI {
     val type =
