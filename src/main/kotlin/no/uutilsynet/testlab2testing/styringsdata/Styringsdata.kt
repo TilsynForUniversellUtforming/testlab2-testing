@@ -123,6 +123,7 @@ data class StyringsdataListElement(
     val rapportPublisertDato: LocalDate? = null,
     // Loeysing-specific fields
     val loeysingId: Int,
+    val loeysing: no.uutilsynet.testlab2testing.loeysing.Loeysing? = null,
     val reaksjon: Reaksjonstype,
     val paaleggReaksjon: Reaksjonstype,
     val paaleggKlageReaksjon: Reaksjonstype,
@@ -136,6 +137,7 @@ data class StyringsdataListElement(
     val bot: Loeysing.Bot? = null,
     val botKlageId: Int? = null,
     val botKlage: Loeysing.Klage? = null,
+    val score: Double? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = paaleggReaksjon == Reaksjonstype.reaksjon

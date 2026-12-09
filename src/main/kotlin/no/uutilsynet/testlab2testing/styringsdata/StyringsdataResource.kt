@@ -1,5 +1,7 @@
 package no.uutilsynet.testlab2testing.styringsdata
 
+import no.uutilsynet.testlab2testing.loeysing.LoeysingsRegisterClient
+import no.uutilsynet.testlab2testing.resultat.ResultatDAO
 import java.net.URI
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
@@ -15,7 +17,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 @RestController
 @RequestMapping("/styringsdata")
-class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
+class StyringsdataResource(
+    private val styringsdataDAO: StyringsdataDAO,
+    private val loeysingsRegisterClient: LoeysingsRegisterClient,
+    private val resultatDAO: ResultatDAO
+) {
 
   private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
 
@@ -105,11 +111,15 @@ class StyringsdataResource(val styringsdataDAO: StyringsdataDAO) {
     @GetMapping("list")
     fun getAllStyringsdata(): List<StyringsdataListElement> {
             return styringsdataDAO.getAllStyringsdata().map { styringsdata ->
+                val score = resultatDAO.getResultatKontrollLoeysing(styringsdata.kontrollId, styringsdata.loeysingId)
+                    .firstOrNull()?.score
             styringsdata.copy(
                 paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
                 klage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
                 bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
-                botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) }
+                botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
+                loeysing = styringsdata.loeysingId.let { loeysingsRegisterClient.getLoeysingFromId(it) },
+                score = score
             )
         }
     }
