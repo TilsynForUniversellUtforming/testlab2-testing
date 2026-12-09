@@ -187,7 +187,6 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         buildKontrollParams(styringsdata).toMutableMap().apply {
           put("kontroll_id", styringsdata.kontrollId)
           put("sist_lagra", sistLagra)
-          put("loeysing_id", styringsdata.loeysingId)
         }
             .toMap()
 
@@ -202,7 +201,6 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         buildKontrollParams(styringsdata).toMutableMap().apply {
           put("id", id)
           put("sist_lagra", sistLagra)
-          put("loeysing_id", styringsdata.loeysingId)
         }.toMap()
 
     updateStyringsdataInternal("styringsdata_kontroll", params)
