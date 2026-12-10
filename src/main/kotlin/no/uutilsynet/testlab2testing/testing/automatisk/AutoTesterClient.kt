@@ -56,10 +56,6 @@ class AutoTesterClient(val restClient: RestClient, val autoTesterProperties: Aut
                   .contentType(MediaType.APPLICATION_JSON)
                   .body(requestData)
                   .retrieve()
-                  .onStatus(HttpStatusCode::isError) { _, response ->
-                    logger.error(response.body.readAllBytes().contentToString())
-                    error("mangler statusQueryGetUri i responsen")
-                  }
                   .body<StatusUris>()
 
           statusUris?.let {
@@ -70,6 +66,7 @@ class AutoTesterClient(val restClient: RestClient, val autoTesterProperties: Aut
         .onFailure {
           logger.error(
               "Kunne ikkje starte test for måling id $maalingId løysing id ${loeysing.id}", it)
+            error("Feil ved start test for måling id $maalingId løysing id ${loeysing.id}: ${it.message}")
         }
   }
 
