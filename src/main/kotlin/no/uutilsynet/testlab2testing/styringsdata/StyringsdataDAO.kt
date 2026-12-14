@@ -129,22 +129,25 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
 
   @Transactional
   fun createStyringsdataLoeysing(styringsdata: Styringsdata.Loeysing): Result<Int> = runCatching {
-    val paaleggId = styringsdata.paalegg?.let { insertPaalegg(it) }
-    val paaleggKlageId = styringsdata.paaleggKlage?.let { insertKlage(it, Klagetype.paalegg) }
-    val botId = styringsdata.bot?.let { insertBot(it) }
-    val botKlageId = styringsdata.botKlage?.let { insertKlage(it, Klagetype.bot) }
+    val paaleggId = styringsdata.kontrollReaction.paalegg?.let { insertPaalegg(it) }
+    val paaleggKlageId =
+        styringsdata.kontrollReaction.paaleggKlage?.let { insertKlage(it, Klagetype.paalegg) }
+    val botId = styringsdata.kontrollReaction.bot?.let { insertBot(it) }
+    val botKlageId = styringsdata.kontrollReaction.botKlage?.let { insertKlage(it, Klagetype.bot) }
     val sistLagra = Timestamp.from(Instant.now())
 
     val params =
-        buildLoeysingParams(styringsdata).toMutableMap().apply {
-          put("paalegg_id", paaleggId)
-          put("paalegg_klage_id", paaleggKlageId)
-          put("bot_id", botId)
-          put("bot_klage_id", botKlageId)
-          put("kontroll_id", styringsdata.kontrollId)
-          put("loeysing_id", styringsdata.loeysingId)
-          put("sist_lagra", sistLagra)
-        }
+        buildLoeysingParams(styringsdata)
+            .toMutableMap()
+            .apply {
+              put("paalegg_id", paaleggId)
+              put("paalegg_klage_id", paaleggKlageId)
+              put("bot_id", botId)
+              put("bot_klage_id", botKlageId)
+              put("kontroll_id", styringsdata.kontrollId)
+              put("loeysing_id", styringsdata.loeysingId)
+              put("sist_lagra", sistLagra)
+            }
             .toMap()
 
     insertStyringsdataInternal("styringsdata_loeysing", params)
@@ -153,27 +156,34 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
   @Transactional
   fun updateStyringsdataLoeysing(id: Int, styringsdata: Styringsdata.Loeysing) {
     val paaleggId =
-        styringsdata.paalegg?.let { if (it.id != null) updatePaalegg(it) else insertPaalegg(it) }
+        styringsdata.kontrollReaction.paalegg?.let {
+          if (it.id != null) updatePaalegg(it) else insertPaalegg(it)
+        }
     val paaleggKlageId =
-        styringsdata.paaleggKlage?.let {
+        styringsdata.kontrollReaction.paaleggKlage?.let {
           if (it.id != null) updateKlage(it) else insertKlage(it, Klagetype.paalegg)
         }
-    val botId = styringsdata.bot?.let { if (it.id != null) updateBot(it) else insertBot(it) }
+    val botId =
+        styringsdata.kontrollReaction.bot?.let {
+          if (it.id != null) updateBot(it) else insertBot(it)
+        }
     val botKlageId =
-        styringsdata.botKlage?.let {
+        styringsdata.kontrollReaction.botKlage?.let {
           if (it.id != null) updateKlage(it) else insertKlage(it, Klagetype.bot)
         }
     val sistLagra = Timestamp.from(Instant.now())
 
     val params =
-        buildLoeysingParams(styringsdata).toMutableMap().apply {
-          put("id", id)
-          put("paalegg_id", paaleggId)
-          put("paalegg_klage_id", paaleggKlageId)
-          put("bot_id", botId)
-          put("bot_klage_id", botKlageId)
-          put("sist_lagra", sistLagra)
-        }
+        buildLoeysingParams(styringsdata)
+            .toMutableMap()
+            .apply {
+              put("id", id)
+              put("paalegg_id", paaleggId)
+              put("paalegg_klage_id", paaleggKlageId)
+              put("bot_id", botId)
+              put("bot_klage_id", botKlageId)
+              put("sist_lagra", sistLagra)
+            }
             .toMap()
 
     updateStyringsdataInternal("styringsdata_loeysing", params)
@@ -184,10 +194,12 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
     val sistLagra = Timestamp.from(Instant.now())
 
     val params =
-        buildKontrollParams(styringsdata).toMutableMap().apply {
-          put("kontroll_id", styringsdata.kontrollId)
-          put("sist_lagra", sistLagra)
-        }
+        buildKontrollParams(styringsdata)
+            .toMutableMap()
+            .apply {
+              put("kontroll_id", styringsdata.kontrollId)
+              put("sist_lagra", sistLagra)
+            }
             .toMap()
 
     insertStyringsdataInternal("styringsdata_kontroll", params)
@@ -198,16 +210,19 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
     val sistLagra = Timestamp.from(Instant.now())
 
     val params =
-        buildKontrollParams(styringsdata).toMutableMap().apply {
-          put("id", id)
-          put("sist_lagra", sistLagra)
-        }.toMap()
+        buildKontrollParams(styringsdata)
+            .toMutableMap()
+            .apply {
+              put("id", id)
+              put("sist_lagra", sistLagra)
+            }
+            .toMap()
 
     updateStyringsdataInternal("styringsdata_kontroll", params)
   }
 
   fun getAllStyringsdata(): List<StyringsdataListElement> {
-      return queryLoeysingTable("", emptyMap()).sortedBy { it.sistLagra }
+    return queryLoeysingTable("", emptyMap()).sortedBy { it.sistLagra }
   }
 
   // ===== Internal Insert/Update Helpers =====
@@ -360,24 +375,27 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
           "ansvarleg" to styringsdata.ansvarleg,
           "oppretta" to Timestamp.valueOf(styringsdata.oppretta.atStartOfDay()),
           "frist" to Timestamp.valueOf(styringsdata.frist.atStartOfDay()),
-          "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
+          "varsel_sendt_dato" to styringsdata.eventDates.varselSendtDato.toTimestampNullable(),
           "status" to styringsdata.status?.name,
           "foerebels_rapport_sendt_dato" to
-              styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
+              styringsdata.eventDates.foerebelsRapportSendtDato.toTimestampNullable(),
           "svar_foerebels_rapport_dato" to
-              styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
-          "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
-          "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
-          "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
-          "reaksjon" to styringsdata.reaksjon.name,
-          "paalegg_reaksjon" to styringsdata.paaleggReaksjon.name,
-          "paalegg_klage_reaksjon" to styringsdata.paaleggKlageReaksjon.name,
-          "bot_reaksjon" to styringsdata.botReaksjon.name,
-          "bot_klage_reaksjon" to styringsdata.botKlageReaksjon.name,
-          "paalegg_id" to null,
-          "paalegg_klage_id" to null,
-          "bot_id" to null,
-          "bot_klage_id" to null,
+              styringsdata.eventDates.svarFoerebelsRapportDato.toTimestampNullable(),
+          "endelig_rapport_dato" to
+              styringsdata.eventDates.endeligRapportDato.toTimestampNullable(),
+          "kontroll_avslutta_dato" to
+              styringsdata.eventDates.kontrollAvsluttaDato.toTimestampNullable(),
+          "rapport_publisert_dato" to
+              styringsdata.eventDates.rapportPublisertDato.toTimestampNullable(),
+          "reaksjon" to styringsdata.kontrollReaction.reaksjon.name,
+          "paalegg_reaksjon" to styringsdata.kontrollReaction.paaleggReaksjon.name,
+          "paalegg_klage_reaksjon" to styringsdata.kontrollReaction.paaleggKlageReaksjon.name,
+          "bot_reaksjon" to styringsdata.kontrollReaction.botReaksjon.name,
+          "bot_klage_reaksjon" to styringsdata.kontrollReaction.botKlageReaksjon.name,
+          "paalegg_id" to styringsdata.kontrollReaction.paaleggId,
+          "paalegg_klage_id" to styringsdata.kontrollReaction.paaleggKlageId,
+          "bot_id" to styringsdata.kontrollReaction.botId,
+          "bot_klage_id" to styringsdata.kontrollReaction.botKlageId,
       )
 
   private fun buildKontrollParams(styringsdata: Styringsdata.Kontroll): Map<String, Any?> =
@@ -385,24 +403,27 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
           "ansvarleg" to styringsdata.ansvarleg,
           "oppretta" to styringsdata.oppretta.toTimestampNullable(),
           "frist" to styringsdata.frist.toTimestampNullable(),
-          "varsel_sendt_dato" to styringsdata.varselSendtDato.toTimestampNullable(),
+          "varsel_sendt_dato" to styringsdata.eventDates.varselSendtDato.toTimestampNullable(),
           "status" to styringsdata.status?.name,
           "foerebels_rapport_sendt_dato" to
-              styringsdata.foerebelsRapportSendtDato.toTimestampNullable(),
+              styringsdata.eventDates.foerebelsRapportSendtDato.toTimestampNullable(),
           "svar_foerebels_rapport_dato" to
-              styringsdata.svarFoerebelsRapportDato.toTimestampNullable(),
-          "endelig_rapport_dato" to styringsdata.endeligRapportDato.toTimestampNullable(),
-          "kontroll_avslutta_dato" to styringsdata.kontrollAvsluttaDato.toTimestampNullable(),
-          "rapport_publisert_dato" to styringsdata.rapportPublisertDato.toTimestampNullable(),
-          "reaksjon" to styringsdata.reaksjon?.name,
-          "paalegg_reaksjon" to styringsdata.paaleggReaksjon?.name,
-          "paalegg_klage_reaksjon" to styringsdata.paaleggKlageReaksjon?.name,
-          "bot_reaksjon" to styringsdata.botReaksjon?.name,
-          "bot_klage_reaksjon" to styringsdata.botKlageReaksjon?.name,
-          "paalegg_id" to styringsdata.paaleggId,
-          "paalegg_klage_id" to styringsdata.paaleggKlageId,
-          "bot_id" to styringsdata.botId,
-          "bot_klage_id" to styringsdata.botKlageId,
+              styringsdata.eventDates.svarFoerebelsRapportDato.toTimestampNullable(),
+          "endelig_rapport_dato" to
+              styringsdata.eventDates.endeligRapportDato.toTimestampNullable(),
+          "kontroll_avslutta_dato" to
+              styringsdata.eventDates.kontrollAvsluttaDato.toTimestampNullable(),
+          "rapport_publisert_dato" to
+              styringsdata.eventDates.rapportPublisertDato.toTimestampNullable(),
+          "reaksjon" to styringsdata.kontrollReaction?.reaksjon?.name,
+          "paalegg_reaksjon" to styringsdata.kontrollReaction?.paaleggReaksjon?.name,
+          "paalegg_klage_reaksjon" to styringsdata.kontrollReaction?.paaleggKlageReaksjon?.name,
+          "bot_reaksjon" to styringsdata.kontrollReaction?.botReaksjon?.name,
+          "bot_klage_reaksjon" to styringsdata.kontrollReaction?.botKlageReaksjon?.name,
+          "paalegg_id" to styringsdata.kontrollReaction?.paaleggId,
+          "paalegg_klage_id" to styringsdata.kontrollReaction?.paaleggKlageId,
+          "bot_id" to styringsdata.kontrollReaction?.botId,
+          "bot_klage_id" to styringsdata.kontrollReaction?.botKlageId,
       )
 
   private val styringsdataListElementRowMapper = { rs: ResultSet, _: Int ->
@@ -412,28 +433,41 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
         ansvarleg = rs.getString("ansvarleg"),
         oppretta = rs.getTimestamp("oppretta").toLocalDate(),
         frist = rs.getTimestamp("frist").toLocalDate(),
-        varselSendtDato = rs.getTimestamp("varsel_sendt_dato").toLocalDateOrNull(),
         status =
             rs.getString("status")
                 .takeUnless { rs.wasNull() }
                 ?.let { StyringsdataKontrollStatus.valueOf(it) },
-        foerebelsRapportSendtDato =
-            rs.getTimestamp("foerebels_rapport_sendt_dato").toLocalDateOrNull(),
-        svarFoerebelsRapportDato =
-            rs.getTimestamp("svar_foerebels_rapport_dato").toLocalDateOrNull(),
-        endeligRapportDato = rs.getTimestamp("endelig_rapport_dato").toLocalDateOrNull(),
-        kontrollAvsluttaDato = rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
-        rapportPublisertDato = rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
+        eventDates =
+            EventDates(
+                varselSendtDato = rs.getTimestamp("varsel_sendt_dato").toLocalDateOrNull(),
+                foerebelsRapportSendtDato =
+                    rs.getTimestamp("foerebels_rapport_sendt_dato").toLocalDateOrNull(),
+                svarFoerebelsRapportDato =
+                    rs.getTimestamp("svar_foerebels_rapport_dato").toLocalDateOrNull(),
+                endeligRapportDato = rs.getTimestamp("endelig_rapport_dato").toLocalDateOrNull(),
+                kontrollAvsluttaDato =
+                    rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
+                rapportPublisertDato =
+                    rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
+            ),
         loeysingId = rs.getInt("loeysing_id"),
-        reaksjon = Reaksjonstype.valueOf(rs.getString("reaksjon")),
-        paaleggReaksjon = Reaksjonstype.valueOf(rs.getString("paalegg_reaksjon")),
-        paaleggKlageReaksjon = Reaksjonstype.valueOf(rs.getString("paalegg_klage_reaksjon")),
-        botReaksjon = Reaksjonstype.valueOf(rs.getString("bot_reaksjon")),
-        botKlageReaksjon = Reaksjonstype.valueOf(rs.getString("bot_klage_reaksjon")),
-        paaleggId = rs.getInt("paalegg_id").takeUnless { rs.wasNull() },
-        paaleggKlageId = rs.getInt("paalegg_klage_id").takeUnless { rs.wasNull() },
-        botId = rs.getInt("bot_id").takeUnless { rs.wasNull() },
-        botKlageId = rs.getInt("bot_klage_id").takeUnless { rs.wasNull() },
+        kontrollReaction =
+            KontrollReaction(
+                reaksjon = Reaksjonstype.valueOf(rs.getString("reaksjon")),
+                paaleggReaksjon = Reaksjonstype.valueOf(rs.getString("paalegg_reaksjon")),
+                paaleggKlageReaksjon =
+                    Reaksjonstype.valueOf(rs.getString("paalegg_klage_reaksjon")),
+                botReaksjon = Reaksjonstype.valueOf(rs.getString("bot_reaksjon")),
+                botKlageReaksjon = Reaksjonstype.valueOf(rs.getString("bot_klage_reaksjon")),
+                paaleggId = rs.getInt("paalegg_id").takeUnless { rs.wasNull() },
+                paalegg = null, // Will be fetched separately
+                paaleggKlageId = rs.getInt("paalegg_klage_id").takeUnless { rs.wasNull() },
+                paaleggKlage = null, // Will be fetched separately
+                botId = rs.getInt("bot_id").takeUnless { rs.wasNull() },
+                bot = null, // Will be fetched separately
+                botKlageId = rs.getInt("bot_klage_id").takeUnless { rs.wasNull() },
+                botKlage = null, // Will be fetched separately
+            ),
         sistLagra = rs.getTimestamp("sist_lagra").toInstant())
   }
 
@@ -444,43 +478,69 @@ class StyringsdataDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
           ansvarleg = rs.getString("ansvarleg"),
           oppretta = rs.getTimestamp("oppretta").toLocalDateOrNull(),
           frist = rs.getTimestamp("frist").toLocalDateOrNull(),
-          varselSendtDato = rs.getTimestamp("varsel_sendt_dato").toLocalDateOrNull(),
           status =
               rs.getString("status")
                   .takeUnless { rs.wasNull() }
                   ?.let { StyringsdataKontrollStatus.valueOf(it) },
-          foerebelsRapportSendtDato =
-              rs.getTimestamp("foerebels_rapport_sendt_dato").toLocalDateOrNull(),
-          svarFoerebelsRapportDato =
-              rs.getTimestamp("svar_foerebels_rapport_dato").toLocalDateOrNull(),
-          endeligRapportDato = rs.getTimestamp("endelig_rapport_dato").toLocalDateOrNull(),
-          kontrollAvsluttaDato = rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
-          rapportPublisertDato = rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
+          eventDates =
+              EventDates(
+                  varselSendtDato = rs.getTimestamp("varsel_sendt_dato").toLocalDateOrNull(),
+                  foerebelsRapportSendtDato =
+                      rs.getTimestamp("foerebels_rapport_sendt_dato").toLocalDateOrNull(),
+                  svarFoerebelsRapportDato =
+                      rs.getTimestamp("svar_foerebels_rapport_dato").toLocalDateOrNull(),
+                  endeligRapportDato = rs.getTimestamp("endelig_rapport_dato").toLocalDateOrNull(),
+                  kontrollAvsluttaDato =
+                      rs.getTimestamp("kontroll_avslutta_dato").toLocalDateOrNull(),
+                  rapportPublisertDato =
+                      rs.getTimestamp("rapport_publisert_dato").toLocalDateOrNull(),
+              ),
           sistLagra = rs.getTimestamp("sist_lagra")?.toInstant(),
-          reaksjon =
-              rs.getString("reaksjon")
-                  .takeUnless { rs.wasNull() }
-                  ?.let { Reaksjonstype.valueOf(it) },
-          paaleggReaksjon =
-              rs.getString("paalegg_reaksjon")
-                  .takeUnless { rs.wasNull() }
-                  ?.let { Reaksjonstype.valueOf(it) },
-          paaleggKlageReaksjon =
-              rs.getString("paalegg_klage_reaksjon")
-                  .takeUnless { rs.wasNull() }
-                  ?.let { Reaksjonstype.valueOf(it) },
-          botReaksjon =
-              rs.getString("bot_reaksjon")
-                  .takeUnless { rs.wasNull() }
-                  ?.let { Reaksjonstype.valueOf(it) },
-          botKlageReaksjon =
-              rs.getString("bot_klage_reaksjon")
-                  .takeUnless { rs.wasNull() }
-                  ?.let { Reaksjonstype.valueOf(it) },
-          paaleggId = rs.getInt("paalegg_id").takeUnless { rs.wasNull() },
-          paaleggKlageId = rs.getInt("paalegg_klage_id").takeUnless { rs.wasNull() },
-          botId = rs.getInt("bot_id").takeUnless { rs.wasNull() },
-          botKlageId = rs.getInt("bot_klage_id").takeUnless { rs.wasNull() },
+          kontrollReaction =
+              let {
+                val reaksjon =
+                    rs.getString("reaksjon")
+                        .takeUnless { rs.wasNull() }
+                        ?.let { Reaksjonstype.valueOf(it) }
+                val paaleggReaksjon =
+                    rs.getString("paalegg_reaksjon")
+                        .takeUnless { rs.wasNull() }
+                        ?.let { Reaksjonstype.valueOf(it) }
+                val paaleggKlageReaksjon =
+                    rs.getString("paalegg_klage_reaksjon")
+                        .takeUnless { rs.wasNull() }
+                        ?.let { Reaksjonstype.valueOf(it) }
+                val botReaksjon =
+                    rs.getString("bot_reaksjon")
+                        .takeUnless { rs.wasNull() }
+                        ?.let { Reaksjonstype.valueOf(it) }
+                val botKlageReaksjon =
+                    rs.getString("bot_klage_reaksjon")
+                        .takeUnless { rs.wasNull() }
+                        ?.let { Reaksjonstype.valueOf(it) }
+
+                if (reaksjon != null &&
+                    paaleggReaksjon != null &&
+                    paaleggKlageReaksjon != null &&
+                    botReaksjon != null &&
+                    botKlageReaksjon != null) {
+                  KontrollReaction(
+                      reaksjon = reaksjon,
+                      paaleggReaksjon = paaleggReaksjon,
+                      paaleggKlageReaksjon = paaleggKlageReaksjon,
+                      botReaksjon = botReaksjon,
+                      botKlageReaksjon = botKlageReaksjon,
+                      paaleggId = rs.getInt("paalegg_id").takeUnless { rs.wasNull() },
+                      paalegg = null, // Will be fetched separately
+                      paaleggKlageId = rs.getInt("paalegg_klage_id").takeUnless { rs.wasNull() },
+                      paaleggKlage = null, // Will be fetched separately
+                      botId = rs.getInt("bot_id").takeUnless { rs.wasNull() },
+                      bot = null, // Will be fetched separately
+                      botKlageId = rs.getInt("bot_klage_id").takeUnless { rs.wasNull() },
+                      botKlage = null // Will be fetched separately
+                      )
+                } else null
+              },
       )
 
   private val styringsdataKontrollRowMapper = { rs: ResultSet, _: Int -> mapToKontroll(rs) }

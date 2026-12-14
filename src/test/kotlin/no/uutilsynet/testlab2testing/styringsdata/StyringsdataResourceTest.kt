@@ -56,23 +56,29 @@ class StyringsdataResourceTest(
             ansvarleg = "Test Ansvarleg",
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(50),
-            reaksjon = Reaksjonstype.reaksjon,
-            paaleggReaksjon = Reaksjonstype.reaksjon,
-            paaleggKlageReaksjon = Reaksjonstype.reaksjon,
-            botReaksjon = Reaksjonstype.reaksjon,
-            botKlageReaksjon = Reaksjonstype.reaksjon,
-            paalegg = null,
-            paaleggKlage = null,
-            bot = null,
-            botKlage = null,
+            kontrollReaction =
+                KontrollReaction(
+                    reaksjon = Reaksjonstype.reaksjon,
+                    paaleggReaksjon = Reaksjonstype.reaksjon,
+                    paaleggKlageReaksjon = Reaksjonstype.reaksjon,
+                    botReaksjon = Reaksjonstype.reaksjon,
+                    botKlageReaksjon = Reaksjonstype.reaksjon),
             sistLagra = Instant.now(),
-            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            status = StyringsdataKontrollStatus.paagar,
-            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+            eventDates =
+                EventDates(
+                    varselSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    foerebelsRapportSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    svarFoerebelsRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    endeligRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    kontrollAvsluttaDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    rapportPublisertDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+            status = StyringsdataKontrollStatus.paagar)
 
     locationLoeysing =
         client
@@ -106,17 +112,19 @@ class StyringsdataResourceTest(
 
     val updated =
         original.copy(
-            paalegg =
-                Paalegg(
-                    id = null,
-                    vedtakDato = LocalDate.now().minusDays(10),
-                    frist = LocalDate.now().plusDays(20)))
+            kontrollReaction =
+                original.kontrollReaction.copy(
+                    paalegg =
+                        Paalegg(
+                            id = null,
+                            vedtakDato = LocalDate.now().minusDays(10),
+                            frist = LocalDate.now().plusDays(20))))
 
     client.put().uri(locationLoeysing).body(updated).exchange().expectStatus().isOk
 
     val responseEntity = getStyringsdataLoeysing()
 
-    assertThat(responseEntity.paalegg).isNotNull
+    assertThat(responseEntity.kontrollReaction.paalegg).isNotNull
   }
 
   @Test
@@ -127,21 +135,24 @@ class StyringsdataResourceTest(
 
     val updated =
         original.copy(
-            paaleggKlage =
-                Klage(
-                    id = null,
-                    klageMottattDato = LocalDate.now().minusDays(5),
-                    klageAvgjortDato = LocalDate.now().plusDays(15),
-                    resultatKlageTilsyn = ResultatKlage.stadfesta,
-                    klageDatoDepartement = LocalDate.now().plusDays(20),
-                    resultatKlageDepartement = ResultatKlage.stadfesta))
+            kontrollReaction =
+                original.kontrollReaction.copy(
+                    paaleggKlage =
+                        Klage(
+                            id = null,
+                            klageMottattDato = LocalDate.now().minusDays(5),
+                            klageAvgjortDato = LocalDate.now().plusDays(15),
+                            resultatKlageTilsyn = ResultatKlage.stadfesta,
+                            klageDatoDepartement = LocalDate.now().plusDays(20),
+                            resultatKlageDepartement = ResultatKlage.stadfesta)))
 
     client.put().uri(locationLoeysing).body(updated).exchange().expectStatus().isOk
 
     val body = getStyringsdataLoeysing()
 
-    assertThat(body.paaleggKlage).isNotNull
-    assertThat(body.paaleggKlage!!.klageMottattDato).isEqualTo(LocalDate.now().minusDays(5))
+    assertThat(body.kontrollReaction.paaleggKlage).isNotNull
+    assertThat(body.kontrollReaction.paaleggKlage!!.klageMottattDato)
+        .isEqualTo(LocalDate.now().minusDays(5))
   }
 
   @Test
@@ -152,24 +163,26 @@ class StyringsdataResourceTest(
 
     val updated =
         original.copy(
-            bot =
-                Bot(
-                    id = null,
-                    beloepDag = 100,
-                    oekingEtterDager = 10,
-                    oekningType = BotOekningType.kroner,
-                    oekingSats = 10,
-                    vedtakDato = LocalDate.now().plusDays(30),
-                    startDato = LocalDate.now(),
-                    sluttDato = LocalDate.now().plusDays(60),
-                    kommentar = "Test kommentar"))
+            kontrollReaction =
+                original.kontrollReaction.copy(
+                    bot =
+                        Bot(
+                            id = null,
+                            beloepDag = 100,
+                            oekingEtterDager = 10,
+                            oekningType = BotOekningType.kroner,
+                            oekingSats = 10,
+                            vedtakDato = LocalDate.now().plusDays(30),
+                            startDato = LocalDate.now(),
+                            sluttDato = LocalDate.now().plusDays(60),
+                            kommentar = "Test kommentar")))
 
     client.put().uri(locationLoeysing).body(updated).exchange().expectStatus().isOk
 
     val body = getStyringsdataLoeysing()
 
-    assertThat(body.bot).isNotNull
-    assertThat(body.bot!!.beloepDag).isEqualTo(100)
+    assertThat(body.kontrollReaction.bot).isNotNull
+    assertThat(body.kontrollReaction.bot!!.beloepDag).isEqualTo(100)
   }
 
   @Test
@@ -180,21 +193,24 @@ class StyringsdataResourceTest(
 
     val updated =
         original.copy(
-            botKlage =
-                Klage(
-                    id = null,
-                    klageMottattDato = LocalDate.now().minusDays(5),
-                    klageAvgjortDato = LocalDate.now().plusDays(15),
-                    resultatKlageTilsyn = ResultatKlage.stadfesta,
-                    klageDatoDepartement = LocalDate.now().plusDays(20),
-                    resultatKlageDepartement = ResultatKlage.stadfesta))
+            kontrollReaction =
+                original.kontrollReaction.copy(
+                    botKlage =
+                        Klage(
+                            id = null,
+                            klageMottattDato = LocalDate.now().minusDays(5),
+                            klageAvgjortDato = LocalDate.now().plusDays(15),
+                            resultatKlageTilsyn = ResultatKlage.stadfesta,
+                            klageDatoDepartement = LocalDate.now().plusDays(20),
+                            resultatKlageDepartement = ResultatKlage.stadfesta)))
 
     client.put().uri(locationLoeysing).body(updated).exchange().expectStatus().isOk
 
     val body = getStyringsdataLoeysing()
 
-    assertThat(body.botKlage).isNotNull
-    assertThat(body.botKlage!!.klageMottattDato).isEqualTo(LocalDate.now().minusDays(5))
+    assertThat(body.kontrollReaction.botKlage).isNotNull
+    assertThat(body.kontrollReaction.botKlage!!.klageMottattDato)
+        .isEqualTo(LocalDate.now().minusDays(5))
   }
 
   @Test
@@ -208,13 +224,8 @@ class StyringsdataResourceTest(
             ansvarleg = "Test Ansvarleg Kontroll",
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(50),
-            endeligRapportDato = null,
-            foerebelsRapportSendtDato = null,
-            kontrollAvsluttaDato = null,
-            rapportPublisertDato = null,
+            eventDates = EventDates(),
             status = null,
-            svarFoerebelsRapportDato = null,
-            varselSendtDato = null,
             sistLagra = Instant.now())
 
     val response =
@@ -241,12 +252,14 @@ class StyringsdataResourceTest(
         original.copy(
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(1),
-            endeligRapportDato = LocalDate.now().plusDays(2),
-            foerebelsRapportSendtDato = LocalDate.now().plusDays(3),
-            kontrollAvsluttaDato = LocalDate.now().plusDays(4),
-            rapportPublisertDato = LocalDate.now().plusDays(5),
-            svarFoerebelsRapportDato = LocalDate.now().plusDays(6),
-            varselSendtDato = LocalDate.now().plusDays(7),
+            eventDates =
+                EventDates(
+                    endeligRapportDato = LocalDate.now().plusDays(2),
+                    foerebelsRapportSendtDato = LocalDate.now().plusDays(3),
+                    kontrollAvsluttaDato = LocalDate.now().plusDays(4),
+                    rapportPublisertDato = LocalDate.now().plusDays(5),
+                    svarFoerebelsRapportDato = LocalDate.now().plusDays(6),
+                    varselSendtDato = LocalDate.now().plusDays(7)),
             status = StyringsdataKontrollStatus.paagar,
         )
 
@@ -255,12 +268,12 @@ class StyringsdataResourceTest(
     val body = getStyringsdataKontroll()
     assertThat(body.status).isEqualTo(StyringsdataKontrollStatus.paagar)
     assertThat(body.frist).isEqualTo(LocalDate.now().plusDays(1))
-    assertThat(body.endeligRapportDato).isEqualTo(LocalDate.now().plusDays(2))
-    assertThat(body.foerebelsRapportSendtDato).isEqualTo(LocalDate.now().plusDays(3))
-    assertThat(body.kontrollAvsluttaDato).isEqualTo(LocalDate.now().plusDays(4))
-    assertThat(body.rapportPublisertDato).isEqualTo(LocalDate.now().plusDays(5))
-    assertThat(body.svarFoerebelsRapportDato).isEqualTo(LocalDate.now().plusDays(6))
-    assertThat(body.varselSendtDato).isEqualTo(LocalDate.now().plusDays(7))
+    assertThat(body.eventDates.endeligRapportDato).isEqualTo(LocalDate.now().plusDays(2))
+    assertThat(body.eventDates.foerebelsRapportSendtDato).isEqualTo(LocalDate.now().plusDays(3))
+    assertThat(body.eventDates.kontrollAvsluttaDato).isEqualTo(LocalDate.now().plusDays(4))
+    assertThat(body.eventDates.rapportPublisertDato).isEqualTo(LocalDate.now().plusDays(5))
+    assertThat(body.eventDates.svarFoerebelsRapportDato).isEqualTo(LocalDate.now().plusDays(6))
+    assertThat(body.eventDates.varselSendtDato).isEqualTo(LocalDate.now().plusDays(7))
   }
 
   @Test
@@ -295,23 +308,29 @@ class StyringsdataResourceTest(
             ansvarleg = "Test Ansvarleg",
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(50),
-            reaksjon = Reaksjonstype.reaksjon,
-            paaleggReaksjon = Reaksjonstype.reaksjon,
-            paaleggKlageReaksjon = Reaksjonstype.reaksjon,
-            botReaksjon = Reaksjonstype.reaksjon,
-            botKlageReaksjon = Reaksjonstype.reaksjon,
-            paalegg = null,
-            paaleggKlage = null,
-            bot = null,
-            botKlage = null,
+            kontrollReaction =
+                KontrollReaction(
+                    reaksjon = Reaksjonstype.reaksjon,
+                    paaleggReaksjon = Reaksjonstype.reaksjon,
+                    paaleggKlageReaksjon = Reaksjonstype.reaksjon,
+                    botReaksjon = Reaksjonstype.reaksjon,
+                    botKlageReaksjon = Reaksjonstype.reaksjon),
             sistLagra = Instant.now(),
-            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            status = StyringsdataKontrollStatus.paagar,
-            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+            eventDates =
+                EventDates(
+                    varselSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    foerebelsRapportSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    svarFoerebelsRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    endeligRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    kontrollAvsluttaDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    rapportPublisertDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+            status = StyringsdataKontrollStatus.paagar)
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

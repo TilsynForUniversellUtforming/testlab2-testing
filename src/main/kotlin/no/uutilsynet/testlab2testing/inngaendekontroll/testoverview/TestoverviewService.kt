@@ -33,7 +33,8 @@ class TestoverviewService(
 
   fun listTestOverviewElements(kontrollId: Int): List<TestingStatus> {
     val kontroll = kontrollDAO.getKontroller(listOf(kontrollId)).getOrThrow().single()
-    val testgrunnlagList = testgrunnlagService.getTestgrunnlagForKontroll(kontrollId).getOrThrow().toList()
+    val testgrunnlagList =
+        testgrunnlagService.getTestgrunnlagForKontroll(kontrollId).getOrThrow().toList()
     val loeysingar = getLoeysingMapFromTestgrunnlag(testgrunnlagList)
     val allResultat = testResultatDAO.getManyResultsByKontrollId(kontrollId).getOrThrow()
     val styringsdataMap = styringsdataService.getStyringsdataMapForKontroll(kontrollId)

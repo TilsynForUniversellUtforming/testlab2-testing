@@ -28,23 +28,10 @@ sealed class Styringsdata {
       override val oppretta: LocalDate,
       override val frist: LocalDate,
       override val sistLagra: Instant?,
-      val varselSendtDato: LocalDate?,
+      val eventDates: EventDates = EventDates(),
       val status: StyringsdataKontrollStatus?,
-      val foerebelsRapportSendtDato: LocalDate?,
-      val svarFoerebelsRapportDato: LocalDate?,
-      val endeligRapportDato: LocalDate?,
-      val kontrollAvsluttaDato: LocalDate?,
-      val rapportPublisertDato: LocalDate?,
       val loeysingId: Int,
-      val reaksjon: Reaksjonstype,
-      val paaleggReaksjon: Reaksjonstype,
-      val paaleggKlageReaksjon: Reaksjonstype,
-      val botReaksjon: Reaksjonstype,
-      val botKlageReaksjon: Reaksjonstype,
-      val paalegg: Paalegg?,
-      val paaleggKlage: Klage?,
-      val bot: Bot?,
-      val botKlage: Klage?,
+      val kontrollReaction: KontrollReaction,
   ) : Styringsdata() {
     data class Paalegg(
         val id: Int?,
@@ -81,23 +68,10 @@ sealed class Styringsdata {
       override val oppretta: LocalDate?,
       override val frist: LocalDate?,
       override val sistLagra: Instant?,
-      val varselSendtDato: LocalDate?,
+      val eventDates: EventDates = EventDates(),
       val status: StyringsdataKontrollStatus?,
-      val foerebelsRapportSendtDato: LocalDate?,
-      val svarFoerebelsRapportDato: LocalDate?,
-      val endeligRapportDato: LocalDate?,
-      val kontrollAvsluttaDato: LocalDate?,
-      val rapportPublisertDato: LocalDate?,
       val loeysingId: Int? = null,
-      val reaksjon: Reaksjonstype? = null,
-      val paaleggReaksjon: Reaksjonstype? = null,
-      val paaleggKlageReaksjon: Reaksjonstype? = null,
-      val botReaksjon: Reaksjonstype? = null,
-      val botKlageReaksjon: Reaksjonstype? = null,
-      val paaleggId: Int? = null,
-      val paaleggKlageId: Int? = null,
-      val botId: Int? = null,
-      val botKlageId: Int? = null,
+      val kontrollReaction: KontrollReaction? = null,
   ) : Styringsdata() {}
 }
 
@@ -114,35 +88,18 @@ data class StyringsdataListElement(
     override val frist: LocalDate,
     override val sistLagra: Instant,
     // Kontroll-specific date fields
-    val varselSendtDato: LocalDate? = null,
     val status: StyringsdataKontrollStatus? = null,
-    val foerebelsRapportSendtDato: LocalDate? = null,
-    val svarFoerebelsRapportDato: LocalDate? = null,
-    val endeligRapportDato: LocalDate? = null,
-    val kontrollAvsluttaDato: LocalDate? = null,
-    val rapportPublisertDato: LocalDate? = null,
+    val eventDates: EventDates = EventDates(),
     // Loeysing-specific fields
     val loeysingId: Int,
     val loeysing: no.uutilsynet.testlab2testing.loeysing.Loeysing? = null,
-    val reaksjon: Reaksjonstype,
-    val paaleggReaksjon: Reaksjonstype,
-    val paaleggKlageReaksjon: Reaksjonstype,
-    val botReaksjon: Reaksjonstype,
-    val botKlageReaksjon: Reaksjonstype,
-    val paaleggId: Int? = null,
-    val paalegg: Loeysing.Paalegg? = null,
-    val paaleggKlageId: Int? = null,
-    val klage: Loeysing.Klage? = null,
-    val botId: Int? = null,
-    val bot: Loeysing.Bot? = null,
-    val botKlageId: Int? = null,
-    val botKlage: Loeysing.Klage? = null,
+    val kontrollReaction: KontrollReaction,
     val score: Double? = null,
     val brotSuksesskriterium: String? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
-    get() = paaleggReaksjon == Reaksjonstype.reaksjon
+    get() = kontrollReaction.paaleggReaksjon == Reaksjonstype.reaksjon
 
   val isBot: Boolean
-    get() = botReaksjon == Reaksjonstype.reaksjon
+    get() = kontrollReaction.botReaksjon == Reaksjonstype.reaksjon
 }

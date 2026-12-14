@@ -102,7 +102,11 @@ class TestgrunnlagDAOTest(
     assertThat(testgrunnlagDAO.getTestgrunnlag(id.getOrThrow()).isFailure).isTrue()
 
     assertThat(
-        listOf(testgrunnlagDAO.getTestgrunnlagForKontroll(testKontroll!!.id).getOrThrow().opprinneligTest)
+        listOf(
+                testgrunnlagDAO
+                    .getTestgrunnlagForKontroll(testKontroll!!.id)
+                    .getOrThrow()
+                    .opprinneligTest)
             .isEmpty())
   }
 

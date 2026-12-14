@@ -17,6 +17,7 @@ import no.uutilsynet.testlab2testing.kontroll.KontrollDAO
 import no.uutilsynet.testlab2testing.kontroll.Sideutval
 import no.uutilsynet.testlab2testing.loeysing.Loeysing
 import no.uutilsynet.testlab2testing.loeysing.LoeysingsRegisterClient
+import no.uutilsynet.testlab2testing.styringsdata.KontrollReaction
 import no.uutilsynet.testlab2testing.styringsdata.StyringsdataListElement
 import no.uutilsynet.testlab2testing.styringsdata.StyringsdataService
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -101,15 +102,14 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
           frist = LocalDate.now().plusDays(30),
           sistLagra = Instant.now(),
           loeysingId = loeysingId,
-          reaksjon = Reaksjonstype.ingenReaksjon,
-          paaleggReaksjon = paaleggReaksjon,
-          paaleggKlageReaksjon = Reaksjonstype.ingenReaksjon,
-          botReaksjon = botReaksjon,
-          botKlageReaksjon = Reaksjonstype.ingenReaksjon,
-          paaleggId = null,
-          paaleggKlageId = null,
-          botId = null,
-          botKlageId = null)
+          kontrollReaction =
+              KontrollReaction(
+                  reaksjon = Reaksjonstype.ingenReaksjon,
+                  paaleggReaksjon = paaleggReaksjon,
+                  paaleggKlageReaksjon = Reaksjonstype.ingenReaksjon,
+                  botReaksjon = botReaksjon,
+                  botKlageReaksjon = Reaksjonstype.ingenReaksjon),
+      )
 
   private fun testStatusCount() =
       TestStatusCount(
@@ -177,7 +177,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -208,7 +209,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(emptyList())).thenReturn(Result.success(emptyList()))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
         .thenReturn(Result.success(mapOf(testgrunnlagId to emptyList())))
@@ -229,7 +231,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -255,7 +258,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -281,7 +285,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -305,7 +310,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -332,7 +338,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-        `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -356,7 +363,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -381,7 +389,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))
@@ -409,7 +418,8 @@ class TestoverviewServiceTest(@Autowired val testoverviewService: TestoverviewSe
 
     `when`(kontrollDAO.getKontroller(listOf(kontrollId)))
         .thenReturn(Result.success(listOf(kontrollDB())))
-    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId)).thenReturn(Result.success(testgrunnlagList))
+    `when`(testgrunnlagService.getTestgrunnlagForKontroll(kontrollId))
+        .thenReturn(Result.success(testgrunnlagList))
     `when`(loeysingsRegisterClient.getMany(listOf(loeysingId, loeysingId)))
         .thenReturn(Result.success(listOf(loeysing())))
     `when`(testResultatDAO.getManyResultsByKontrollId(kontrollId))

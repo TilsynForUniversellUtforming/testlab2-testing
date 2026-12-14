@@ -17,7 +17,6 @@ import no.uutilsynet.testlab2testing.testresultat.aggregering.AggregertResultatT
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.http.HttpStatusCode
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
@@ -66,7 +65,8 @@ class AutoTesterClient(val restClient: RestClient, val autoTesterProperties: Aut
         .onFailure {
           logger.error(
               "Kunne ikkje starte test for måling id $maalingId løysing id ${loeysing.id}", it)
-            error("Feil ved start test for måling id $maalingId løysing id ${loeysing.id}: ${it.message}")
+          error(
+              "Feil ved start test for måling id $maalingId løysing id ${loeysing.id}: ${it.message}")
         }
   }
 

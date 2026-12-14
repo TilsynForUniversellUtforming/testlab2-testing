@@ -9,6 +9,8 @@ import no.uutilsynet.testlab2testing.inngaendekontroll.testgrunnlag.Testgrunnlag
 import no.uutilsynet.testlab2testing.inngaendekontroll.testgrunnlag.TestgrunnlagDeleteDAO
 import no.uutilsynet.testlab2testing.kontroll.delete.KontrollCleanupService
 import no.uutilsynet.testlab2testing.kontroll.delete.KontrollDeleteDAO
+import no.uutilsynet.testlab2testing.styringsdata.EventDates
+import no.uutilsynet.testlab2testing.styringsdata.KontrollReaction
 import no.uutilsynet.testlab2testing.styringsdata.Styringsdata
 import no.uutilsynet.testlab2testing.styringsdata.StyringsdataCleanupDAO
 import no.uutilsynet.testlab2testing.styringsdata.StyringsdataDAO
@@ -284,13 +286,8 @@ class KontrollCleanupServiceTest(
                 oppretta = LocalDate.now(),
                 frist = LocalDate.now().plusDays(10),
                 sistLagra = Instant.now(),
-                varselSendtDato = null,
-                status = null,
-                foerebelsRapportSendtDato = null,
-                svarFoerebelsRapportDato = null,
-                endeligRapportDato = null,
-                kontrollAvsluttaDato = null,
-                rapportPublisertDato = null))
+                eventDates = EventDates(),
+                status = null))
         .getOrThrow()
 
     styringsdataDAO
@@ -303,22 +300,28 @@ class KontrollCleanupServiceTest(
                 frist = LocalDate.now().plusDays(15),
                 sistLagra = Instant.now(),
                 loeysingId = 1,
-                reaksjon = Reaksjonstype.reaksjon,
-                paaleggReaksjon = Reaksjonstype.reaksjon,
-                paaleggKlageReaksjon = Reaksjonstype.reaksjon,
-                botReaksjon = Reaksjonstype.reaksjon,
-                botKlageReaksjon = Reaksjonstype.reaksjon,
-                paalegg = null,
-                paaleggKlage = null,
-                bot = null,
-                botKlage = null,
-                varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-                status = StyringsdataKontrollStatus.paagar,
-                foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-                svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-                endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-                kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-                rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()))
+                kontrollReaction =
+                    KontrollReaction(
+                        reaksjon = Reaksjonstype.reaksjon,
+                        paaleggReaksjon = Reaksjonstype.reaksjon,
+                        paaleggKlageReaksjon = Reaksjonstype.reaksjon,
+                        botReaksjon = Reaksjonstype.reaksjon,
+                        botKlageReaksjon = Reaksjonstype.reaksjon),
+                eventDates =
+                    EventDates(
+                        varselSendtDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        foerebelsRapportSendtDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        svarFoerebelsRapportDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        endeligRapportDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        kontrollAvsluttaDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        rapportPublisertDato =
+                            Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+                status = StyringsdataKontrollStatus.paagar))
         .getOrThrow()
   }
 

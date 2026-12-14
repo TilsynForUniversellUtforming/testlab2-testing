@@ -58,7 +58,7 @@ class StyringsdataDAOTest(
 
     assertThat(styringsdata.id).isEqualTo(styringsdataLoeysingById)
     assertThat(styringsdata.ansvarleg).isEqualTo("SD")
-    assertThat(styringsdata.reaksjon).isEqualTo(Reaksjonstype.reaksjon)
+    assertThat(styringsdata.kontrollReaction.reaksjon).isEqualTo(Reaksjonstype.reaksjon)
   }
 
   @Test
@@ -81,12 +81,14 @@ class StyringsdataDAOTest(
         original.copy(
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(1),
-            endeligRapportDato = LocalDate.now().plusDays(2),
-            foerebelsRapportSendtDato = LocalDate.now().plusDays(3),
-            kontrollAvsluttaDato = LocalDate.now().plusDays(4),
-            rapportPublisertDato = LocalDate.now().plusDays(5),
-            svarFoerebelsRapportDato = LocalDate.now().plusDays(6),
-            varselSendtDato = LocalDate.now().plusDays(7),
+            eventDates =
+                EventDates(
+                    endeligRapportDato = LocalDate.now().plusDays(2),
+                    foerebelsRapportSendtDato = LocalDate.now().plusDays(3),
+                    kontrollAvsluttaDato = LocalDate.now().plusDays(4),
+                    rapportPublisertDato = LocalDate.now().plusDays(5),
+                    svarFoerebelsRapportDato = LocalDate.now().plusDays(6),
+                    varselSendtDato = LocalDate.now().plusDays(7)),
             status = StyringsdataKontrollStatus.paagar,
         )
 
@@ -97,12 +99,18 @@ class StyringsdataDAOTest(
 
     assertThat(styringsdataUpdated.status).isEqualTo(StyringsdataKontrollStatus.paagar)
     assertThat(styringsdataUpdated.frist).isEqualTo(LocalDate.now().plusDays(1))
-    assertThat(styringsdataUpdated.endeligRapportDato).isEqualTo(LocalDate.now().plusDays(2))
-    assertThat(styringsdataUpdated.foerebelsRapportSendtDato).isEqualTo(LocalDate.now().plusDays(3))
-    assertThat(styringsdataUpdated.kontrollAvsluttaDato).isEqualTo(LocalDate.now().plusDays(4))
-    assertThat(styringsdataUpdated.rapportPublisertDato).isEqualTo(LocalDate.now().plusDays(5))
-    assertThat(styringsdataUpdated.svarFoerebelsRapportDato).isEqualTo(LocalDate.now().plusDays(6))
-    assertThat(styringsdataUpdated.varselSendtDato).isEqualTo(LocalDate.now().plusDays(7))
+    assertThat(styringsdataUpdated.eventDates.endeligRapportDato)
+        .isEqualTo(LocalDate.now().plusDays(2))
+    assertThat(styringsdataUpdated.eventDates.foerebelsRapportSendtDato)
+        .isEqualTo(LocalDate.now().plusDays(3))
+    assertThat(styringsdataUpdated.eventDates.kontrollAvsluttaDato)
+        .isEqualTo(LocalDate.now().plusDays(4))
+    assertThat(styringsdataUpdated.eventDates.rapportPublisertDato)
+        .isEqualTo(LocalDate.now().plusDays(5))
+    assertThat(styringsdataUpdated.eventDates.svarFoerebelsRapportDato)
+        .isEqualTo(LocalDate.now().plusDays(6))
+    assertThat(styringsdataUpdated.eventDates.varselSendtDato)
+        .isEqualTo(LocalDate.now().plusDays(7))
   }
 
   @Test
@@ -124,29 +132,29 @@ class StyringsdataDAOTest(
               ansvarleg = styringsdata.ansvarleg,
               oppretta = styringsdata.oppretta,
               frist = styringsdata.frist,
-              reaksjon = styringsdata.reaksjon,
-              paaleggReaksjon = styringsdata.paaleggReaksjon,
-              paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
-              botReaksjon = styringsdata.botReaksjon,
-              botKlageReaksjon = styringsdata.botKlageReaksjon,
-              paalegg = paalegg,
-              paaleggKlage = null,
-              bot = null,
-              botKlage = null,
+              kontrollReaction = styringsdata.kontrollReaction.copy(paalegg = paalegg),
               sistLagra = styringsdata.sistLagra,
-              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              status = StyringsdataKontrollStatus.paagar,
-              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+              eventDates =
+                  EventDates(
+                      varselSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      foerebelsRapportSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      svarFoerebelsRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      endeligRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      kontrollAvsluttaDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      rapportPublisertDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar)
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
 
     val updatedData = styringsdataDAO.getStyringsdataLoeysingById(styringsdataLoeysingById).first()
-    val updatedPaalegg = styringsdataDAO.getPaalegg(updatedData.paaleggId!!)
+    val updatedPaalegg = styringsdataDAO.getPaalegg(updatedData.kontrollReaction.paaleggId!!)
     assertThat(updatedPaalegg).isNotNull
     assertThat(updatedPaalegg!!.vedtakDato).isEqualTo(paalegg.vedtakDato)
   }
@@ -173,29 +181,36 @@ class StyringsdataDAOTest(
               ansvarleg = styringsdata.ansvarleg,
               oppretta = styringsdata.oppretta,
               frist = styringsdata.frist,
-              reaksjon = styringsdata.reaksjon,
-              paaleggReaksjon = styringsdata.paaleggReaksjon,
-              paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
-              botReaksjon = styringsdata.botReaksjon,
-              botKlageReaksjon = styringsdata.botKlageReaksjon,
-              paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
-              paaleggKlage = paaleggKlage,
-              bot = null,
-              botKlage = null,
+              kontrollReaction =
+                  styringsdata.kontrollReaction.copy(
+                      paalegg =
+                          styringsdata.kontrollReaction.paaleggId?.let {
+                            styringsdataDAO.getPaalegg(it)
+                          },
+                      paaleggKlage = paaleggKlage),
               sistLagra = styringsdata.sistLagra,
-              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              status = StyringsdataKontrollStatus.paagar,
-              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+              eventDates =
+                  EventDates(
+                      varselSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      foerebelsRapportSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      svarFoerebelsRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      endeligRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      kontrollAvsluttaDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      rapportPublisertDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar)
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
 
     val updatedData = styringsdataDAO.getStyringsdataLoeysingById(styringsdataLoeysingById).first()
-    val updatedPaaleggKlage = styringsdataDAO.getKlage(updatedData.paaleggKlageId!!)
+    val updatedPaaleggKlage =
+        styringsdataDAO.getKlage(updatedData.kontrollReaction.paaleggKlageId!!)
     assertThat(updatedPaaleggKlage).isNotNull
     assertThat(updatedPaaleggKlage!!.klageMottattDato).isEqualTo(paaleggKlage.klageMottattDato)
   }
@@ -225,29 +240,39 @@ class StyringsdataDAOTest(
               ansvarleg = styringsdata.ansvarleg,
               oppretta = styringsdata.oppretta,
               frist = styringsdata.frist,
-              reaksjon = styringsdata.reaksjon,
-              paaleggReaksjon = styringsdata.paaleggReaksjon,
-              paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
-              botReaksjon = styringsdata.botReaksjon,
-              botKlageReaksjon = styringsdata.botKlageReaksjon,
-              paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
-              paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
-              bot = bot,
-              botKlage = null,
+              kontrollReaction =
+                  styringsdata.kontrollReaction.copy(
+                      paalegg =
+                          styringsdata.kontrollReaction.paaleggId?.let {
+                            styringsdataDAO.getPaalegg(it)
+                          },
+                      paaleggKlage =
+                          styringsdata.kontrollReaction.paaleggKlageId?.let {
+                            styringsdataDAO.getKlage(it)
+                          },
+                      bot = bot),
               sistLagra = styringsdata.sistLagra,
-              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              status = StyringsdataKontrollStatus.paagar,
-              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+              eventDates =
+                  EventDates(
+                      varselSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      foerebelsRapportSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      svarFoerebelsRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      endeligRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      kontrollAvsluttaDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      rapportPublisertDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar)
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
 
     val updatedData = styringsdataDAO.getStyringsdataLoeysingById(styringsdataLoeysingById).first()
-    val updatedBot = styringsdataDAO.getBot(updatedData.botId!!)
+    val updatedBot = styringsdataDAO.getBot(updatedData.kontrollReaction.botId!!)
     assertThat(updatedBot).isNotNull
     assertThat(updatedBot!!.beloepDag).isEqualTo(bot.beloepDag)
   }
@@ -274,29 +299,40 @@ class StyringsdataDAOTest(
               ansvarleg = styringsdata.ansvarleg,
               oppretta = styringsdata.oppretta,
               frist = styringsdata.frist,
-              reaksjon = styringsdata.reaksjon,
-              paaleggReaksjon = styringsdata.paaleggReaksjon,
-              paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
-              botReaksjon = styringsdata.botReaksjon,
-              botKlageReaksjon = styringsdata.botKlageReaksjon,
-              paalegg   = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
-              paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
-              bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
-              botKlage = botKlage,
+              kontrollReaction =
+                  styringsdata.kontrollReaction.copy(
+                      paalegg =
+                          styringsdata.kontrollReaction.paaleggId?.let {
+                            styringsdataDAO.getPaalegg(it)
+                          },
+                      paaleggKlage =
+                          styringsdata.kontrollReaction.paaleggKlageId?.let {
+                            styringsdataDAO.getKlage(it)
+                          },
+                      bot = styringsdata.kontrollReaction.botId?.let { styringsdataDAO.getBot(it) },
+                      botKlage = botKlage),
               sistLagra = styringsdata.sistLagra,
-              varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              status = StyringsdataKontrollStatus.paagar,
-              foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-              rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+              eventDates =
+                  EventDates(
+                      varselSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      foerebelsRapportSendtDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      svarFoerebelsRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      endeligRapportDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      kontrollAvsluttaDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                      rapportPublisertDato =
+                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar)
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
 
     val updatedData = styringsdataDAO.getStyringsdataLoeysingById(styringsdataLoeysingById).first()
-    val updatedBotKlage = styringsdataDAO.getKlage(updatedData.botKlageId!!)
+    val updatedBotKlage = styringsdataDAO.getKlage(updatedData.kontrollReaction.botKlageId!!)
     assertThat(updatedBotKlage).isNotNull
     assertThat(updatedBotKlage!!.klageMottattDato).isEqualTo(botKlage.klageMottattDato)
   }
@@ -309,13 +345,8 @@ class StyringsdataDAOTest(
             ansvarleg = "SD kontroll",
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(50),
-            endeligRapportDato = null,
-            foerebelsRapportSendtDato = null,
-            kontrollAvsluttaDato = null,
-            rapportPublisertDato = null,
+            eventDates = EventDates(),
             status = null,
-            svarFoerebelsRapportDato = null,
-            varselSendtDato = null,
             sistLagra = Instant.now())
     return styringsdataDAO.createStyringsdataKontroll(styringsdata).getOrThrow()
   }
@@ -329,23 +360,29 @@ class StyringsdataDAOTest(
             ansvarleg = "SD",
             oppretta = LocalDate.now(),
             frist = LocalDate.now().plusDays(50),
-            reaksjon = Reaksjonstype.reaksjon,
-            paaleggReaksjon = Reaksjonstype.reaksjon,
-            paaleggKlageReaksjon = Reaksjonstype.reaksjon,
-            botReaksjon = Reaksjonstype.reaksjon,
-            botKlageReaksjon = Reaksjonstype.reaksjon,
-            paalegg = null,
-            paaleggKlage = null,
-            bot = null,
-            botKlage = null,
+            kontrollReaction =
+                KontrollReaction(
+                    reaksjon = Reaksjonstype.reaksjon,
+                    paaleggReaksjon = Reaksjonstype.reaksjon,
+                    paaleggKlageReaksjon = Reaksjonstype.reaksjon,
+                    botReaksjon = Reaksjonstype.reaksjon,
+                    botKlageReaksjon = Reaksjonstype.reaksjon),
             sistLagra = Instant.now(),
-            varselSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            status = StyringsdataKontrollStatus.paagar,
-            foerebelsRapportSendtDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            svarFoerebelsRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            endeligRapportDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            kontrollAvsluttaDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
-            rapportPublisertDato = Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+            eventDates =
+                EventDates(
+                    varselSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    foerebelsRapportSendtDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    svarFoerebelsRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    endeligRapportDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    kontrollAvsluttaDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                    rapportPublisertDato =
+                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
+            status = StyringsdataKontrollStatus.paagar)
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

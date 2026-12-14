@@ -77,7 +77,8 @@ class ManueltResultatService(
   }
 
   fun getTestresultatForKontroll(kontrollId: Int): List<ResultatManuellKontroll> {
-    val testgrunnlag = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest
+    val testgrunnlag =
+        testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest
     return getResultatPrTestgrunnlag(testgrunnlag.id)
   }
 
@@ -162,7 +163,8 @@ class ManueltResultatService(
       loeysingId: Int,
       testregelId: Int
   ): Result<Int> {
-    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
+    val testgrunnlagId =
+        testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
     return testresultatDAO.getTalBrotForKontrollLoeysingTestregel(
         loeysingId, testregelId, testgrunnlagId, null)
   }
@@ -172,7 +174,8 @@ class ManueltResultatService(
       loeysingId: Int,
       kravId: Int
   ): Result<Int> {
-    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
+    val testgrunnlagId =
+        testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
     val testregelIds = getTestreglarForKrav(kravId).map { it.id }
     return testresultatDAO.getTalBrotForKontrollLoeysingKrav(
         loeysingId, testregelIds, testgrunnlagId, null)
@@ -184,7 +187,8 @@ class ManueltResultatService(
           .toInt()
 
   override fun getKontrollResultat(kontrollId: Int): List<ResultatLoeysingDTO> {
-    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
+    val testgrunnlagId =
+        testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
     val resultatTestgrunnlag = testgrunnlagId.let { resultatDAO.getTestresultatTestgrunnlag(it) }
 
     return resultatTestgrunnlag

@@ -1,8 +1,8 @@
 package no.uutilsynet.testlab2testing.styringsdata
 
+import java.net.URI
 import no.uutilsynet.testlab2testing.loeysing.LoeysingsRegisterClient
 import no.uutilsynet.testlab2testing.resultat.ResultatDAO
-import java.net.URI
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -24,7 +24,7 @@ class StyringsdataResource(
     private val styringsdataService: StyringsdataService
 ) {
 
-    private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
+  private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
 
   @GetMapping
   fun findStyringsdataForKontroll(@RequestParam("kontrollId") kontrollId: Int): StyringsdataResult {
@@ -49,23 +49,11 @@ class StyringsdataResource(
             ansvarleg = styringsdata.ansvarleg,
             oppretta = styringsdata.oppretta,
             frist = styringsdata.frist,
-            reaksjon = styringsdata.reaksjon,
-            paaleggReaksjon = styringsdata.paaleggReaksjon,
-            paaleggKlageReaksjon = styringsdata.paaleggKlageReaksjon,
-            botReaksjon = styringsdata.botReaksjon,
-            botKlageReaksjon = styringsdata.botKlageReaksjon,
-            paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
-            paaleggKlage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
-            bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
-            botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
+            kontrollReaction =
+                styringsdataService.copyKontrollReaction(styringsdata),
             sistLagra = styringsdata.sistLagra,
-            varselSendtDato = styringsdata.varselSendtDato,
-            status = styringsdata.status,
-            foerebelsRapportSendtDato = styringsdata.foerebelsRapportSendtDato,
-            svarFoerebelsRapportDato = styringsdata.svarFoerebelsRapportDato,
-            endeligRapportDato = styringsdata.endeligRapportDato,
-            kontrollAvsluttaDato = styringsdata.kontrollAvsluttaDato,
-            rapportPublisertDato = styringsdata.rapportPublisertDato)
+            eventDates = styringsdata.eventDates,
+            status = styringsdata.status)
       }
     } else {
       styringsdataDAO.getStyringsdataKontroll(stryingsdataId).firstOrNull()
@@ -109,10 +97,10 @@ class StyringsdataResource(
         }
       }
 
-    @GetMapping("list")
-    fun getAllStyringsdata(): List<StyringsdataListElement> {
-        return styringsdataService.getStyringsdataList()
-    }
+  @GetMapping("list")
+  fun getAllStyringsdata(): List<StyringsdataListElement> {
+    return styringsdataService.getStyringsdataList()
+  }
 
   private fun location(styringsdata: Styringsdata, id: Int): URI {
     val type =

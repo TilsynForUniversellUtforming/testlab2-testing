@@ -232,7 +232,8 @@ class ResultatServiceTest(
 
     val resultatliste = listOf(resultat1, resultat2)
 
-    Mockito.`when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1)).thenReturn(Result.success(testgrunnlagList))
+    Mockito.`when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1))
+        .thenReturn(Result.success(testgrunnlagList))
 
     Mockito.`when`(testResultatDAO.getManyResults(1)).thenReturn(Result.success(resultatliste))
 

@@ -86,7 +86,8 @@ class ManueltResultatServiceTest(@Autowired val testUtils: TestUtils) {
     val mockTestgrunnlag = mock(TestgrunnlagList::class.java)
     `when`(mockTestgrunnlag.opprinneligTest).thenReturn(mock(TestgrunnlagKontroll::class.java))
     `when`(mockTestgrunnlag.opprinneligTest.id).thenReturn(1)
-    `when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1)).thenReturn(Result.success(mockTestgrunnlag))
+    `when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1))
+        .thenReturn(Result.success(mockTestgrunnlag))
     `when`(testResultatDAO.getManyResults(1)).thenReturn(Result.success(emptyList()))
 
     val result = manueltResultatService.getTestresultatForKontroll(1, 1)
