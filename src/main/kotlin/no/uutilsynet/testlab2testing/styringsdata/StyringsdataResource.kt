@@ -20,10 +20,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 class StyringsdataResource(
     private val styringsdataDAO: StyringsdataDAO,
     private val loeysingsRegisterClient: LoeysingsRegisterClient,
-    private val resultatDAO: ResultatDAO
+    private val resultatDAO: ResultatDAO,
+    private val styringsdataService: StyringsdataService
 ) {
 
-  private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
+    private val logger = LoggerFactory.getLogger(StyringsdataResource::class.java)
 
   @GetMapping
   fun findStyringsdataForKontroll(@RequestParam("kontrollId") kontrollId: Int): StyringsdataResult {
@@ -110,18 +111,7 @@ class StyringsdataResource(
 
     @GetMapping("list")
     fun getAllStyringsdata(): List<StyringsdataListElement> {
-            return styringsdataDAO.getAllStyringsdata().map { styringsdata ->
-                val score = resultatDAO.getResultatKontrollLoeysing(styringsdata.kontrollId, styringsdata.loeysingId)
-                    .firstOrNull()?.score
-            styringsdata.copy(
-                paalegg = styringsdata.paaleggId?.let { styringsdataDAO.getPaalegg(it) },
-                klage = styringsdata.paaleggKlageId?.let { styringsdataDAO.getKlage(it) },
-                bot = styringsdata.botId?.let { styringsdataDAO.getBot(it) },
-                botKlage = styringsdata.botKlageId?.let { styringsdataDAO.getKlage(it) },
-                loeysing = styringsdata.loeysingId.let { loeysingsRegisterClient.getLoeysingFromId(it) },
-                score = score
-            )
-        }
+        return styringsdataService.getStyringsdataList()
     }
 
   private fun location(styringsdata: Styringsdata, id: Int): URI {

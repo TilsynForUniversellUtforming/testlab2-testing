@@ -63,16 +63,19 @@ class TestgrunnlagDAO(private val jdbcTemplate: NamedParameterJdbcTemplate) {
     result
   }
 
-  fun getTestgrunnlagForKontroll(kontrollId: Int): TestgrunnlagList {
-    logger.info("Henter testgrunnlag for kontroll $kontrollId")
-    val testgrunnlagIds = getTestgrunnlagIds(kontrollId)
+    fun getTestgrunnlagForKontroll(kontrollId: Int): Result<TestgrunnlagList> {
+        logger.info("Henter testgrunnlag for kontroll $kontrollId")
+        return runCatching {
+            val testgrunnlagIds = getTestgrunnlagIds(kontrollId)
 
-    val testgrunnlag =
-        testgrunnlagIds.map { id -> getTestgrunnlag(id).getOrThrow() }.groupBy { it.type }
-    return TestgrunnlagList(
-        testgrunnlag[TestgrunnlagType.OPPRINNELEG_TEST]?.firstOrNull()!!,
-        testgrunnlag[TestgrunnlagType.RETEST]?.toList() ?: emptyList())
-  }
+            val testgrunnlag =
+                testgrunnlagIds.map { id -> getTestgrunnlag(id).getOrThrow() }.groupBy { it.type }
+            TestgrunnlagList(
+                testgrunnlag[TestgrunnlagType.OPPRINNELEG_TEST]?.firstOrNull()!!,
+                testgrunnlag[TestgrunnlagType.RETEST]?.toList() ?: emptyList()
+            )
+        }
+    }
 
   @Transactional
   fun deleteTestgrunnlag(testgrunnlagId: Int) {

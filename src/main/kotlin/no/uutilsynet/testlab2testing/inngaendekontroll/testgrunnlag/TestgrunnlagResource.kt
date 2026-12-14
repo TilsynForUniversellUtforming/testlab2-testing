@@ -32,7 +32,7 @@ class TestgrunnlagResource(
       @RequestParam kontrollId: Int,
       @RequestParam loeysingId: Int?
   ): ResponseEntity<List<TestgrunnlagKontroll>> {
-    return ResponseEntity.ok(testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).toList())
+    return ResponseEntity.ok(testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().toList())
   }
 
   @PostMapping
@@ -69,7 +69,7 @@ class TestgrunnlagResource(
   fun listTestgrunnlagForKontroll(
       @PathVariable kontrollId: Int
   ): ResponseEntity<List<TestgrunnlagKontroll>> =
-      ResponseEntity.ok(testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).toList())
+      ResponseEntity.ok(testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().toList())
 
   @GetMapping("/{id}")
   fun getTestgrunnlag(@PathVariable id: Int): ResponseEntity<TestgrunnlagKontroll> {

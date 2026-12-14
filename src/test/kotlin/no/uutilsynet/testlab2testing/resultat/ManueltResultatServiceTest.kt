@@ -70,7 +70,7 @@ class ManueltResultatServiceTest(@Autowired val testUtils: TestUtils) {
     val testregel = testUtils.createTestregelAggregate()
 
     `when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1))
-        .thenReturn(TestgrunnlagList(testgrunnlagList, listOf(testgrunnlagList)))
+        .thenReturn(Result.success(TestgrunnlagList(testgrunnlagList, listOf(testgrunnlagList))))
     `when`(testResultatDAO.getManyResults(anyInt())).thenReturn(Result.success(mockResult))
     `when`(sideutvalDAO.getSideutvalUrlMapKontroll(anyList()))
         .thenReturn(mapOf(1 to URI("https://test.com").toString()))
@@ -86,7 +86,7 @@ class ManueltResultatServiceTest(@Autowired val testUtils: TestUtils) {
     val mockTestgrunnlag = mock(TestgrunnlagList::class.java)
     `when`(mockTestgrunnlag.opprinneligTest).thenReturn(mock(TestgrunnlagKontroll::class.java))
     `when`(mockTestgrunnlag.opprinneligTest.id).thenReturn(1)
-    `when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1)).thenReturn(mockTestgrunnlag)
+    `when`(testgrunnlagDAO.getTestgrunnlagForKontroll(1)).thenReturn(Result.success(mockTestgrunnlag))
     `when`(testResultatDAO.getManyResults(1)).thenReturn(Result.success(emptyList()))
 
     val result = manueltResultatService.getTestresultatForKontroll(1, 1)

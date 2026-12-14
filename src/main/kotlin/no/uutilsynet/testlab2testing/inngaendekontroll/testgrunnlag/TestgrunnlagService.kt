@@ -195,7 +195,7 @@ class TestgrunnlagService(
     return loeysingList
   }
 
-  fun getTestgrunnlagForKontroll(kontrollId: Int): TestgrunnlagList {
+  fun getTestgrunnlagForKontroll(kontrollId: Int): Result<TestgrunnlagList> {
     return testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId)
   }
 

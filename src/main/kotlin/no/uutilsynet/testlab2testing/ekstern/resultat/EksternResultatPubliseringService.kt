@@ -100,8 +100,10 @@ class EksternResultatPubliseringService(
       loeysingId: Int,
       rapportId: String?
   ): Result<Boolean> {
-    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).opprinneligTest.id
-    return eksternResultatDAO.publisertTestgrunnlagResultat(testgrunnlagId, loeysingId, rapportId)
+      return runCatching {
+          val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
+          eksternResultatDAO.publisertTestgrunnlagResultat(testgrunnlagId, loeysingId, rapportId).getOrThrow()
+      }
   }
 
   private fun publiserResultatForMaaling(
@@ -127,7 +129,7 @@ class EksternResultatPubliseringService(
   }
 
   private fun avpubliserResultatForTestgrunnlag(kontrollId: Int, loeysingId: Int): Result<Boolean> {
-    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).opprinneligTest.id
+    val testgrunnlagId = testgrunnlagDAO.getTestgrunnlagForKontroll(kontrollId).getOrThrow().opprinneligTest.id
     return eksternResultatDAO.avpubliserResultatTestgrunnlag(testgrunnlagId, loeysingId)
   }
 
