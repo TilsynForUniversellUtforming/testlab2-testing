@@ -53,7 +53,10 @@ class StyringsdataResource(
                 styringsdataService.copyKontrollReaction(styringsdata),
             sistLagra = styringsdata.sistLagra,
             eventDates = styringsdata.eventDates,
-            status = styringsdata.status)
+            status = styringsdata.status,
+            kommentar = styringsdata.kommentar,
+            kontaktperson = styringsdata.kontaktperson
+        )
       }
     } else {
       styringsdataDAO.getStyringsdataKontroll(stryingsdataId).firstOrNull()

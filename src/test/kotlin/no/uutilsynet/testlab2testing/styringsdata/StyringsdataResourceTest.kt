@@ -78,7 +78,9 @@ class StyringsdataResourceTest(
                         Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
                     rapportPublisertDato =
                         Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-            status = StyringsdataKontrollStatus.paagar)
+            status = StyringsdataKontrollStatus.paagar,
+            kommentar = "kommentar",
+            kontaktperson = "kontaktperson")
 
     locationLoeysing =
         client
@@ -330,7 +332,9 @@ class StyringsdataResourceTest(
                         Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
                     rapportPublisertDato =
                         Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-            status = StyringsdataKontrollStatus.paagar)
+            status = StyringsdataKontrollStatus.paagar,
+            kommentar = "kommentar",
+            kontaktperson = "kontaktperson")
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

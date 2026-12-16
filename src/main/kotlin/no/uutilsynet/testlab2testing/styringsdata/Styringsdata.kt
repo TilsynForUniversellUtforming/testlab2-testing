@@ -32,6 +32,8 @@ sealed class Styringsdata {
       val status: StyringsdataKontrollStatus?,
       val loeysingId: Int,
       val kontrollReaction: KontrollReaction,
+      val kommentar: String?,
+      val kontaktperson: String?,
   ) : Styringsdata() {
     data class Paalegg(
         val id: Int?,
@@ -96,6 +98,8 @@ data class StyringsdataListElement(
     val kontrollReaction: KontrollReaction,
     val score: Double? = null,
     val brotSuksesskriterium: String? = null,
+    val kommentar: String? = null,
+    val kontaktperson: String? = null,
 ) : Styringsdata() {
   val isPaalegg: Boolean
     get() = kontrollReaction.paaleggReaksjon == Reaksjonstype.reaksjon

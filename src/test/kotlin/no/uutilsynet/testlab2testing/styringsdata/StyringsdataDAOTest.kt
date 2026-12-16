@@ -21,6 +21,7 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import java.time.ZoneId
 
 @SpringBootTest
 @TestInstance(Lifecycle.PER_CLASS)
@@ -137,18 +138,22 @@ class StyringsdataDAOTest(
               eventDates =
                   EventDates(
                       varselSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       foerebelsRapportSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       svarFoerebelsRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       endeligRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       kontrollAvsluttaDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       rapportPublisertDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-              status = StyringsdataKontrollStatus.paagar)
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
+                  ),
+              status = StyringsdataKontrollStatus.paagar,
+              kommentar = "kommentar",
+              kontaktperson = "kontaktperson"
+          )
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -192,18 +197,20 @@ class StyringsdataDAOTest(
               eventDates =
                   EventDates(
                       varselSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       foerebelsRapportSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       svarFoerebelsRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       endeligRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       kontrollAvsluttaDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       rapportPublisertDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-              status = StyringsdataKontrollStatus.paagar)
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar,
+              kommentar = "kommentar",
+              kontaktperson = "kontaktperson")
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -255,18 +262,20 @@ class StyringsdataDAOTest(
               eventDates =
                   EventDates(
                       varselSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       foerebelsRapportSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       svarFoerebelsRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       endeligRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       kontrollAvsluttaDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       rapportPublisertDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-              status = StyringsdataKontrollStatus.paagar)
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar,
+              kommentar = "kommentar",
+              kontaktperson = "kontaktperson")
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -315,18 +324,20 @@ class StyringsdataDAOTest(
               eventDates =
                   EventDates(
                       varselSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       foerebelsRapportSendtDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       svarFoerebelsRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       endeligRapportDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       kontrollAvsluttaDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                       rapportPublisertDato =
-                          Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-              status = StyringsdataKontrollStatus.paagar)
+                          Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()),
+              status = StyringsdataKontrollStatus.paagar,
+              kommentar = "kommentar",
+              kontaktperson = "kontaktperson")
         }
 
     styringsdataDAO.updateStyringsdataLoeysing(styringsdataLoeysingById, updatedStyringsdata)
@@ -371,18 +382,20 @@ class StyringsdataDAOTest(
             eventDates =
                 EventDates(
                     varselSendtDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                     foerebelsRapportSendtDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                     svarFoerebelsRapportDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                     endeligRapportDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                     kontrollAvsluttaDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate(),
                     rapportPublisertDato =
-                        Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-            status = StyringsdataKontrollStatus.paagar)
+                        Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()),
+            status = StyringsdataKontrollStatus.paagar,
+            kommentar = "kommentar",
+            kontaktperson = "kontaktperson")
     return styringsdataDAO.createStyringsdataLoeysing(styringsdata).getOrThrow()
   }
 

@@ -321,7 +321,9 @@ class KontrollCleanupServiceTest(
                             Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
                         rapportPublisertDato =
                             Instant.now().atZone(java.time.ZoneId.systemDefault()).toLocalDate()),
-                status = StyringsdataKontrollStatus.paagar))
+                status = StyringsdataKontrollStatus.paagar,
+                kommentar = "kommentar",
+                kontaktperson = "kontaktperson"))
         .getOrThrow()
   }
 
