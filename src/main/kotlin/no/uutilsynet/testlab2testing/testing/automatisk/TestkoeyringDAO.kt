@@ -41,13 +41,16 @@ class TestkoeyringDAO(
                   ?: throw NoSuchElementException(
                       "Finner ikkje crawlresultat for loeysing med id = $loeysingId")
 
+         val talNettsider = rs.getInt("lenker_testa").takeIf { it>0 } ?: crawlResultatForLoeysing.antallNettsider
+
+
           val sistOppdatert = rs.getTimestamp("sist_oppdatert").toInstant()
           return when (status) {
             "ikkje_starta" -> {
               ikkjeStarta(
                   crawlResultatForLoeysing.loeysing,
                   sistOppdatert,
-                  crawlResultatForLoeysing.antallNettsider,
+                  talNettsider,
                   rs,
                   brukar)
             }
@@ -55,7 +58,7 @@ class TestkoeyringDAO(
               starta(
                   crawlResultatForLoeysing.loeysing,
                   sistOppdatert,
-                  crawlResultatForLoeysing.antallNettsider,
+                  talNettsider,
                   rs,
                   brukar)
             }
@@ -65,7 +68,7 @@ class TestkoeyringDAO(
                   rs,
                   crawlResultatForLoeysing.loeysing,
                   sistOppdatert,
-                  crawlResultatForLoeysing.antallNettsider,
+                  talNettsider,
                   brukar)
             }
             else -> error("ukjent status $status")
